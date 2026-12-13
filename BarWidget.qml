@@ -13,6 +13,14 @@ BarWidget {
     readonly property var live: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
     LockRelay { bar: root.bar; service: root.live }
     readonly property bool applied: !!live && live.activeTheme
+    readonly property string feedStatus: {
+        const s = live
+        if (!s || !s.activeTheme) return ""
+        if (!s.refresh) return strings.t(s.selectedQuote ? "paused" : "empty")
+        if (s.failed) return strings.t("offline")
+        if (!s.selectedQuote) return strings.t("loading") + " " + s.symbol + "/USD…"
+        return s.now - s.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
+    }
     readonly property color ink: Commons.Color.popups.text
     readonly property color highlight: Commons.Color.accent
     property bool opened: false
@@ -25,9 +33,12 @@ BarWidget {
         id: button
         anchors.fill: parent
         bar: root.bar
-        text: "󰸉"
-        dimmed: !root.applied
+        text: root.live ? root.live.barLabel : "…"
+        textRotation: vertical ? (bar.position === "left" ? -90 : 90) : 0
+        fixedHeight: vertical ? Math.ceil(labelWidth + scaledVerticalPadding*2) : -1
+        dimmed: !root.applied || root.feedStatus.length > 0
         tooltipText: "Coinpaper Live" + (root.live ? " · " + root.live.symbol + " · " + root.live.mode : "")
+                     + (root.feedStatus ? "\n" + root.feedStatus : "")
                      + (root.applied ? "\n" + strings.t("next") : "")
         onPressed: mouseButton => {
             if (mouseButton === Qt.RightButton && root.applied) {
@@ -160,11 +171,7 @@ BarWidget {
                         if (!s) return ""
                         if (!root.applied) return strings.t("error")
                         const q = s.selectedQuote
-                        if (!q) {
-                            if (!s.refresh) return strings.t("empty")
-                            if (s.failed) return strings.t("offline")
-                            return strings.t("loading") + " " + s.symbol + "/USD…"
-                        }
+                        if (!q) return root.feedStatus
                         return q.symbol + "/USD   $" + Market.money(q.price,q) + "   "
                             + (q.change >= 0 ? "+" : "") + q.change.toFixed(2) + "%"
                     }
@@ -174,13 +181,7 @@ BarWidget {
                     leftPadding: Style.space(8)
                     color: Qt.alpha(root.ink,.78)
                     visible: text.length > 0
-                    text: {
-                        const s = root.live
-                        if (!root.applied || !s.selectedQuote) return ""
-                        if (!s.refresh) return strings.t("paused")
-                        if (s.failed) return strings.t("offline")
-                        return s.now - s.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
-                    }
+                    text: root.live && root.applied && root.live.selectedQuote ? root.feedStatus : ""
                 }
                 Repeater {
                     model: root.live ? root.live.modes : []

@@ -13,6 +13,12 @@ Item {
     // While fetching a new pair, keep the old scene intact with its original label.
     property var quote: null
     readonly property var selectedQuote: quote && quote.symbol === symbol ? quote : null
+    readonly property string barLabel: {
+        const asset = assets[symbol]
+        const glyph = asset && asset.glyph ? asset.glyph : symbol
+        const q = selectedQuote
+        return glyph + (q && q.symbol === symbol ? " $" + Market.money(q.price, q) : " —")
+    }
     property double now: Date.now()
 
     function accept(raw) {

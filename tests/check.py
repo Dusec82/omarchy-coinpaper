@@ -38,6 +38,8 @@ qInstallMessageHandler(record)
 regression = QQmlComponent(w.engine(), QUrl.fromLocalFile(str(Path(__file__).with_name("Regressions.qml").resolve())))
 feed = regression.create()
 assert feed is not None, regression.errors()
+asset_data = (Path(__file__).resolve().parents[1]/"assets.json").read_text()
+feed.setProperty("inputAssets",asset_data)
 assert feed.run(), errors
 print("Feed, lock and chart regressions OK")
 out = Path(sys.argv[1])
@@ -61,7 +63,7 @@ def grab(name):
     print(name,root.property('displayed'))
     return image
 
-root.setProperty("inputAssets",(Path(__file__).resolve().parents[1]/"assets.json").read_text())
+root.setProperty("inputAssets",asset_data)
 root.setProperty("inputRows",'{"bars":"bad"}')
 assert not root.property("valid")
 root.setProperty("motion",False)

@@ -5,7 +5,8 @@ import "../Draft.js" as Draft
 
 FeedState {
     id: feed
-    assets: ({BTC: {decimals: 0}, ETH: {decimals: 2}, SOL: {decimals: 2}})
+    property string inputAssets
+    assets: inputAssets ? Market.assets(inputAssets) : ({})
     property string cached
     onSymbolChanged: restoreQuote(cached)
     QtObject { id: panel; property bool sessionLocked: true }
@@ -25,12 +26,17 @@ FeedState {
     }
     function run(): bool {
         refresh = false
+        check(barLabel==="₿ —", "BTC placeholder")
+        accept(sample("BTC",0))
+        check(barLabel==="₿ $3", "BTC whole dollars")
         cached = sample("SOL",900)
         symbol = "SOL"
         check(selectedQuote && selectedQuote.symbol==="SOL", "initial cache")
+        check(barLabel==="◎ $3.00", "SOL price")
         cached = sample("ETH",0)
         symbol = "ETH"
         check(selectedQuote && selectedQuote.symbol==="ETH", "older cache from another pair")
+        check(barLabel==="Ξ $3.00", "ETH price")
         cached = sample("SOL",0)
         symbol = "SOL"
         check(selectedQuote && selectedQuote.symbol==="SOL", "equal timestamp across assets")
@@ -46,6 +52,12 @@ FeedState {
         cached = sample("ETH",0)
         symbol = "ETH"
         check(quote && quote.symbol==="ETH", "cached fallback before online fetch")
+
+        cached = ""
+        symbol = "SOL"
+        check(quote.symbol==="ETH" && barLabel==="◎ —", "no cross-pair price while loading")
+        cached = sample("ETH",0)
+        symbol = "ETH"
 
         relay.service = feed
         check(!motionAllowed, "already locked")

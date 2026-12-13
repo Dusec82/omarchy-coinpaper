@@ -18,7 +18,7 @@
 
 Нужны Omarchy 4 с Quickshell, Python 3, coreutils и jq. Готовые шейдеры Qt 6 включены. Из корня локальной копии выполните `./install.sh`. Установщик проверяет манифест, сохраняет резервную копию shell.json, копирует файлы в `~/.config/omarchy/plugins/org.dusec.coinpaper/` и добавляет кнопку справа на панель. При сбое копирования, обнаружения или включения плагина можно повторно запустить установщик. При наличии плагина с тем же идентификатором установщик остановится без перезаписи.
 
-1. Нажмите значок изображения на панели. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
+1. Нажмите на символ актива и цену на панели. Символы ₿, Ξ и ◎ обозначают BTC, ETH и SOL. Пока цены нет, рядом с символом виден прочерк. Если котировка устарела, обновления остановлены или нет связи, кнопка приглушается. Наведите курсор, чтобы увидеть причину. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
 2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
 3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Валюта и режим сохраняются независимо и действуют на всех экранах. Правый клик меняет только оформление. Автоматической ротации валют нет. Композиция каждого экрана зависит от его пропорций.
 4. **Анимация** управляет движением обоев и плавным переходом. Системное ограничение анимации, блокировка сеанса и полноэкранное окно также останавливают движение на соответствующем экране. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
@@ -48,7 +48,7 @@ python -m unittest discover -s tests -v
 
 ## English
 
-Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint from the image icon. Select BTC, ETH or SOL above the mode list. Right-click cycles wallpaper modes only. The currency stays selected until you change it. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
+Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint by clicking the asset symbol and USD price on the bar. A dash indicates a missing quote. Hover over a dimmed quote to see its status. Select BTC, ETH or SOL above the mode list. Right-click cycles wallpaper modes only. The currency stays selected until you change it. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
 
 Run `./install.sh` from a local checkout with Python 3, coreutils and jq. The installer backs up the bar configuration and enables the plugin. If copying, discovery or activation fails, you can rerun the installer. Existing installations are preserved. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
 
