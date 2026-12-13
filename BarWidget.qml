@@ -26,7 +26,7 @@ BarWidget {
         bar: root.bar
         text: "󰸉"
         dimmed: !root.applied
-        tooltipText: "Coinpaper Live" + (root.live ? " · " + root.live.mode : "")
+        tooltipText: "Coinpaper Live" + (root.live ? " · " + root.live.symbol + " · " + root.live.mode : "")
                      + (root.applied ? "\n" + strings.t("next") : "")
         onPressed: mouseButton => {
             if (mouseButton === Qt.RightButton && root.applied) {
@@ -102,22 +102,83 @@ BarWidget {
                     font.pixelSize: Style.space(17)
                     leftPadding: Style.space(8)
                 }
+                Row {
+                    id: assets
+                    width: menu.width
+                    spacing: Style.space(4)
+                    Repeater {
+                        id: tabs
+                        model: root.live ? root.live.symbols : []
+                        Rectangle {
+                            id: tab
+                            required property string modelData
+                            readonly property bool chosen: !!root.live && root.live.symbol === modelData
+                            width: (assets.width - assets.spacing*(tabs.count-1)) / Math.max(1,tabs.count)
+                            height: Style.space(34)
+                            radius: Style.space(6)
+                            color: chosen ? Qt.alpha(root.highlight,.19)
+                                          : Qt.alpha(root.ink, selectTab.containsMouse ? .12 : .05)
+                            border.color: chosen ? Qt.alpha(root.highlight,.56) : "transparent"
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: Style.space(6)
+                                Caption {
+                                    text: root.live ? root.live.assets[tab.modelData].glyph || "" : ""
+                                    font.family: "Adwaita Sans"
+                                    font.weight: Font.Bold
+                                    font.pixelSize: Style.space(16)
+                                    color: tab.chosen ? root.highlight : Qt.alpha(root.ink,.75)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Caption {
+                                    text: tab.modelData
+                                    font.bold: tab.chosen
+                                    color: tab.chosen ? root.highlight : root.ink
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+                            MouseArea {
+                                id: selectTab
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.live.selectSymbol(tab.modelData)
+                            }
+                        }
+                    }
+                }
                 Caption {
                     width: parent.width
                     leftPadding: Style.space(8)
-                    bottomPadding: Style.space(6)
+                    topPadding: Style.space(3)
+                    bottomPadding: Style.space(4)
                     color: root.highlight
                     visible: root.applied || !!root.live && root.live.activationFailed
                     text: {
                         const s = root.live
                         if (!s) return ""
                         if (!root.applied) return strings.t("error")
+                        const q = s.selectedQuote
+                        if (!q) {
+                            if (!s.refresh) return strings.t("empty")
+                            if (s.failed) return strings.t("offline")
+                            return strings.t("loading") + " " + s.symbol + "/USD…"
+                        }
+                        return q.symbol + "/USD   $" + Market.money(q.price,q) + "   "
+                            + (q.change >= 0 ? "+" : "") + q.change.toFixed(2) + "%"
+                    }
+                }
+                Caption {
+                    width: menu.width
+                    leftPadding: Style.space(8)
+                    color: Qt.alpha(root.ink,.78)
+                    visible: text.length > 0
+                    text: {
+                        const s = root.live
+                        if (!root.applied || !s.selectedQuote) return ""
                         if (!s.refresh) return strings.t("paused")
                         if (s.failed) return strings.t("offline")
-                        if (!s.quote) return strings.t("loading")
-                        if (s.now - s.quote.end*1000 >= 900000) return strings.t("stale")
-                        return "BTC/USD   $" + Market.money(s.quote.price) + "   "
-                            + (s.quote.change >= 0 ? "+" : "") + s.quote.change.toFixed(2) + "%"
+                        return s.now - s.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
                     }
                 }
                 Repeater {

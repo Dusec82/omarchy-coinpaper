@@ -1,16 +1,19 @@
-"""One bounded public BTC/USD candle request. No credentials or user data."""
+"""One bounded public USD candle request. No credentials or user data."""
 import json
 import math
 import os
 from pathlib import Path
+import re
+import sys
 import tempfile
 import time
 import urllib.request
 
-URL = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300"
+ASSETS = json.loads((Path(__file__).resolve().parents[1] / "assets.json").read_text())
+URL = "https://api.exchange.coinbase.com/products/{symbol}-USD/candles?granularity=300"
 STATE = Path.home() / ".local/state"
 THEME = STATE / "omarchy/current/theme.name"
-TARGET = STATE / "coinpaper-live/btc.json"
+CACHE = STATE / "coinpaper-live"
 
 
 def snapshot(rows, now):
@@ -39,30 +42,34 @@ def active():
     return THEME.read_text().strip() == "coinpaper-live"
 
 
-def main():
+def main(symbol="BTC"):
+    if not re.fullmatch(r"[A-Z0-9]{2,10}", symbol) or symbol not in ASSETS:
+        raise ValueError("unsupported symbol")
+    target = CACHE / (symbol.lower() + ".json")
     if not active():
         return
     # Bound the window explicitly. The unbounded endpoint can serve a
     # five-minute-old cached response without the in-progress candle.
     now = int(time.time())
-    url = URL + f"&start={now - 86700}&end={now}"
-    request = urllib.request.Request(url, headers={"User-Agent": "Coinpaper-Live/0.1"})
+    url = URL.format(symbol=symbol) + f"&start={now - 86700}&end={now}"
+    request = urllib.request.Request(url, headers={"User-Agent": "Coinpaper-Live/0.3"})
     with urllib.request.urlopen(request, timeout=10) as response:
         payload = response.read(262145)
     if len(payload) > 262144:
         raise ValueError("oversized response")
     data = snapshot(json.loads(payload), now)
+    data["symbol"] = symbol
     if not active():
         return
-    TARGET.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=TARGET.parent, delete=False, mode="w") as f:
+    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=CACHE, delete=False, mode="w") as f:
         json.dump(data, f, separators=(",", ":"), allow_nan=False)
-    os.replace(f.name, TARGET)
+    os.replace(f.name, target)
     print(json.dumps(data, separators=(",", ":")))
 
 
 if __name__ == "__main__":
     try:
-        main()
+        main(sys.argv[1] if len(sys.argv) > 1 else "BTC")
     except (OSError, ValueError, KeyError, OverflowError) as error:
         raise SystemExit("Coinpaper feed unavailable: " + type(error).__name__)

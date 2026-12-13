@@ -8,7 +8,12 @@ Stage {
     width: 1536
     height: 864
     property string inputRows
-    onInputRowsChanged: quote = Market.read(inputRows,Date.now()/1000)
+    property string inputAssets
+    property string symbol: "BTC"
+    readonly property var catalog: inputAssets ? Market.assets(inputAssets) : ({})
+    onInputRowsChanged: quote = Market.read(inputRows,Date.now()/1000,symbol,catalog[symbol].decimals)
+    readonly property string formatted: quote ? Market.money(quote.price,quote) : ""
+    readonly property string sceneSymbol: front.item && front.item.quote ? front.item.quote.symbol : ""
     readonly property var clock: Sky.position(now, width/height)
     readonly property real sunX: clock.x
     readonly property real sunY: clock.y

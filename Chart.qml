@@ -35,6 +35,7 @@ Item {
     property color accent: zen ? "#c7a773" : land ? beaconColors.text
         : blue ? (trend >= 0 ? "#65eaff" : "#ff996d") : (trend >= 0 ? "#58dcb2" : "#ff796e")
     Behavior on accent { enabled: view.motion && !!view.old && !view.land; ColorAnimation { duration: 1300 } }
+    readonly property string pair: quote ? quote.symbol + " / USD" : ""
     readonly property string delta: quote ? (quote.change < 0 ? "−" : "+") + Math.abs(quote.change).toFixed(2) + "%" : ""
     readonly property real amount: quote ? (old && t < 1 ? old.price*(1-t) + quote.price*t : quote.price) : 0
     property var last: null
@@ -107,7 +108,7 @@ Item {
         spacing: view.u * (view.zen ? .013 : .003)
         Type {
             visible: !view.zen
-            text: "BTC / USD"
+            text: view.pair
             font.family: view.land ? view.sans : view.mono
             font.pixelSize: view.u*(view.portrait ? .028 : .021)
             font.letterSpacing: view.u*.004
@@ -115,7 +116,7 @@ Item {
         }
         Type {
             x: view.zen ? (parent.width-width)/2 : -view.u*.004
-            text: "$" + Market.money(view.amount)
+            text: "$" + Market.money(view.amount,view.quote)
             font.family: view.term ? view.mono : view.sans
             font.pixelSize: view.u * (view.zen ? .081 : view.portrait ? .112 : .09)
             font.letterSpacing: view.term ? -view.u*.005 : -view.u*.002
@@ -123,7 +124,7 @@ Item {
         }
         Type {
             x: view.zen ? (parent.width-width)/2 : 0
-            text: (view.zen ? "BTC / USD  ·  " : "") + view.delta + "  ·  24H"
+            text: (view.zen ? view.pair + "  ·  " : "") + view.delta + "  ·  24H"
             font.letterSpacing: view.u * .001
             color: view.accent
             font.pixelSize: Math.max(11, view.u*(view.zen ? .0165 : view.portrait ? .027 : .022))

@@ -55,6 +55,7 @@ def grab(name):
     print(name,root.property('displayed'))
     return image
 
+root.setProperty("inputAssets",(Path(__file__).resolve().parents[1]/"assets.json").read_text())
 root.setProperty("inputRows",'{"bars":"bad"}')
 assert not root.property("valid")
 root.setProperty("motion",False)
@@ -129,6 +130,47 @@ QTest.qWait(170)
 root.setProperty("motion",False)
 QTest.qWait(110)
 assert root.property('displayed') == 'Terminal'
+# Legacy untagged snapshots are BTC-only. A late reply cannot supply the wrong pair.
+root.setProperty("symbol","ETH")
+root.setProperty("inputRows",fixture(1))
+assert not root.property("valid")
+
+def pair(symbol,trend=2):
+    data = json.loads(fixture(trend))
+    data["symbol"] = symbol
+    target = {"ETH": 3482.57, "SOL": 142.38, "BTC": 47935.03}[symbol]
+    factor = target / data["bars"][-1][4]
+    for b in data["bars"]:
+        b[1:5] = [round(v*factor, 2) for v in b[1:5]]
+    return json.dumps(data)
+
+root.setProperty("inputRows",pair("SOL"))
+assert not root.property("valid")
+for symbol,price in [("ETH","3,482.57"),("SOL","142.38"),("BTC","47,935")]:
+    root.setProperty("symbol",symbol)
+    root.setProperty("inputRows",pair(symbol))
+    assert root.property("formatted")==price
+    assert root.property("sceneSymbol")==symbol
+    for mode in modes:
+        root.setProperty("mode",mode)
+        assert root.property("displayedSymbol")==symbol
+        if symbol!="BTC":
+            grab(mode+"-"+symbol)
+
+root.setProperty("motion",True)
+root.setProperty("symbol","ETH")
+root.setProperty("inputRows",pair("ETH"))
+QTest.qWait(120)
+assert root.property("changing") and root.property("sceneSymbol")=="BTC"
+root.setProperty("symbol","SOL")
+root.setProperty("inputRows",pair("SOL",-6))
+root.setProperty("mode","Zen")
+assert wait_until(lambda: root.property("sceneSymbol")=="SOL" and root.property("displayed")=="Zen",4000)
+assert root.property("loaded")==1
+root.setProperty("motion",False)
+root.setProperty("symbol","ETH")
+root.setProperty("inputRows",pair("ETH"))
+assert root.property("sceneSymbol")=="ETH" and not root.property("changing")
 root.setProperty('now',(time.time()+901)*1000)
 w.setResizeMode(QQuickView.SizeRootObjectToView)
 for size in [(700,1150),(2000,760)]:

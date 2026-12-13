@@ -31,7 +31,7 @@ function label(c,v,x,y,high,price,at) {
     const size = Math.max(10,v.u*(v.portrait ? .018 : .014))
     c.font = Math.round(size) + "px monospace"
     c.textAlign = "center"
-    const tag = (high ? "HIGH  $" : "LOW  $") + Market.money(price) + "  "
+    const tag = (high ? "HIGH  $" : "LOW  $") + Market.money(price,v.quote) + "  "
               + Qt.formatDateTime(new Date(at*1000),"HH:mm")
     const half = c.measureText(tag).width/2
     const px = Math.max(v.edge+half, Math.min(v.width-v.edge-half,x))

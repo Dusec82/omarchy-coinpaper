@@ -10,7 +10,12 @@ Item {
     id: service
     property var shell: null
     readonly property string home: Quickshell.env("HOME")
-    readonly property string scripts: home + "/.config/omarchy/plugins/org.dusec.coinpaper/scripts/"
+    readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
+    readonly property string scripts: directory + "scripts/"
+    property var assets: ({})
+    readonly property var symbols: Object.keys(assets)
+    property string symbol: "BTC"
+    property int generation: 0
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
     property string mode: "Aurora"
     property bool animate: true
@@ -21,7 +26,9 @@ Item {
     property bool activationFailed: false
     readonly property bool activating: activation.running
     readonly property bool polling: initialized && activeTheme && refresh
+    // While fetching a new pair, keep the old scene intact with its original label.
     property var quote: null
+    readonly property var selectedQuote: quote && quote.symbol === symbol ? quote : null
     property double now: Date.now()
 
     Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -33,21 +40,34 @@ Item {
         printErrors: false
         onSaveFailed: console.warn("Coinpaper Live: settings could not be saved")
     }
+    FileView {
+        id: catalog
+        path: service.directory + "assets.json"
+        blockLoading: true
+    }
     Component.onCompleted: {
+        assets = Market.assets(catalog.text())
         try {
             const cfg = JSON.parse(prefs.text())
+            if (symbols.indexOf(cfg.symbol) >= 0) symbol = cfg.symbol
             if (modes.indexOf(cfg.mode) >= 0) mode = cfg.mode
             animate = cfg.animate !== false
             refresh = cfg.refresh !== false
         } catch (_) {}
         initialized = true
+        resetFeed()
     }
     function save() {
-        prefs.setText(JSON.stringify({mode, animate, refresh}) + "\n")
+        prefs.setText(JSON.stringify({mode, symbol, animate, refresh}) + "\n")
     }
     function select(name) {
         if (modes.indexOf(name) < 0 || name === mode) return
         mode = name
+        save()
+    }
+    function selectSymbol(name) {
+        if (symbols.indexOf(name) < 0 || name === symbol) return
+        symbol = name
         save()
     }
     function activate() {
@@ -69,37 +89,60 @@ Item {
         onLoadFailed: service.activeTheme = false
         onLoaded: service.activeTheme = text().trim() === "coinpaper-live"
     }
-    onActiveThemeChanged: {
-        now = Date.now()
-        failed = false
-        if (!activeTheme) quote = null
-    }
     FileView {
         id: cache
-        path: service.activeTheme ? service.home + "/.local/state/coinpaper-live/btc.json" : ""
+        blockLoading: true
         printErrors: false
-        onLoaded: if (service.activeTheme) service.accept(text())
+    }
+    onActiveThemeChanged: if (initialized) resetFeed()
+    onSymbolChanged: if (initialized) resetFeed()
+    onRefreshChanged: if (initialized) resetFeed()
+
+    function resetFeed() {
+        generation++
+        now = Date.now()
+        failed = false
+        if (feed.busy) feed.running = false
+        if (!activeTheme) {
+            cache.path = ""
+            quote = null
+            return
+        }
+        cache.path = home + "/.local/state/coinpaper-live/" + symbol.toLowerCase() + ".json"
+        accept(cache.text())
+        if (!refresh && !selectedQuote) quote = null
+        Qt.callLater(update)
     }
     function accept(raw) {
-        const next = Market.read(raw, Date.now()/1000)
-        if (!next || !activeTheme) return false
+        if (!activeTheme || symbols.indexOf(symbol) < 0) return false
+        const next = Market.read(raw, Date.now()/1000, symbol, assets[symbol].decimals)
+        if (!next) return false
         now = Date.now()
-        if (!quote || next.end > quote.end) quote = next
+        if (!selectedQuote || next.end > selectedQuote.end) quote = next
         return true
     }
     function update() {
-        if (polling && !feed.running) feed.running = true
-    }
-    onPollingChanged: {
-        if (polling) update()
-        else feed.running = false
+        if (!polling || feed.busy || symbols.indexOf(symbol) < 0) return
+        feed.requestId = generation
+        feed.command = ["timeout", "20s", "python3", scripts + "quotes.py", symbol]
+        feed.busy = true
+        feed.running = true
     }
     Process {
         id: feed
-        command: ["timeout", "20s", "python3", service.scripts + "quotes.py"]
+        property int requestId: -1
+        property bool busy: false
         stdout: StdioCollector { id: response; waitForEnd: true }
         onExited: code => {
-            if (service.polling) service.failed = code !== 0 || !service.accept(response.text)
+            busy = false
+            // A cancelled request can finish after several rapid selections.
+            if (requestId !== service.generation) {
+                Qt.callLater(service.update)
+                return
+            }
+            if (!service.polling) return
+            service.failed = code !== 0 || !service.accept(response.text)
+            if (service.failed && !service.selectedQuote) service.quote = null
         }
     }
     Timer {

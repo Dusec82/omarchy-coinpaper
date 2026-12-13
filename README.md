@@ -1,13 +1,13 @@
 # Coinpaper Live
 
-Живые обои BTC/USD для Omarchy 4. Один плагин добавляет кнопку на панель и рисует обои на каждом мониторе в процессе Omarchy Shell. В комплекте есть отдельная тема `coinpaper-live`. Предыдущая установка Coinpaper для работы не нужна.
+Живые обои BTC/USD, ETH/USD и SOL/USD для Omarchy 4. Один плагин добавляет кнопку на панель и рисует обои на каждом мониторе в процессе Omarchy Shell. В комплекте есть отдельная тема `coinpaper-live`. Предыдущая установка Coinpaper для работы не нужна.
 
 | Режим | Вид | Что показывает |
 | --- | --- | --- |
 | Aurora | ![Aurora](previews/Aurora.png) | Северное сияние, график со свечением, цена в начале периода и метки экстремумов. |
 | Landscape | ![Landscape](previews/Landscape.png) | Горный маяк отмечает последнюю цену на хребте. При росте за 24 часа он зелёный, при снижении красный, при нулевом изменении белый. |
 | Zen | ![Zen](previews/Zen.png) | Цена, изменение за сутки и тонкая золотая линия. |
-| Terminal | ![Terminal](previews/Terminal.png) | 15-минутные свечи, объём в BTC, временная шкала и экстремумы. |
+| Terminal | ![Terminal](previews/Terminal.png) | 15-минутные свечи, объём в выбранной валюте, временная шкала и экстремумы. |
 | Blueprint | ![Blueprint](previews/Blueprint.png) | Чертёжная сетка, штриховка и прицел на последней точке. При снижении линия становится коралловой. |
 
 Миниатюры получены при тестовом рендеринге на синтетических данных.
@@ -18,16 +18,20 @@
 
 Нужны Omarchy 4 с Quickshell, Python 3, coreutils и jq. Готовые шейдеры Qt 6 включены. Из корня локальной копии выполните `./install.sh`. Установщик проверяет манифест, сохраняет резервную копию shell.json, копирует файлы в `~/.config/omarchy/plugins/org.dusec.coinpaper/` и добавляет кнопку справа на панель. При наличии плагина с тем же идентификатором установщик остановится без перезаписи.
 
-1. Нажмите значок изображения на панели. Выберите режим по миниатюре.
+1. Нажмите значок изображения на панели. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
 2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
-3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Выбор общий для всех экранов. Композиция каждого экрана зависит от его пропорций.
+3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Валюта и режим сохраняются независимо и действуют на всех экранах. Правый клик меняет только оформление. Автоматической ротации валют нет. Композиция каждого экрана зависит от его пропорций.
 4. **Анимация** управляет движением обоев и плавным переходом. Системное ограничение анимации, блокировка сеанса и полноэкранное окно также останавливают движение на соответствующем экране. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
 
 При переключении темы плагин убирает слой обоев и прекращает запросы. При возврате загружается локальный снимок и сразу запрашивается новая цена, если обновления разрешены. До первого успешного запроса виден статичный фон без цифр. Настройки записываются в `~/.config/omarchy/coinpaper-live.json`. Для отключения выберите другую тему и выполните `omarchy plugin disable org.dusec.coinpaper`.
 
 ## Данные
 
-Пока активна тема и разрешены обновления, сервис раз в минуту выполняет один публичный запрос HTTPS к `api.exchange.coinbase.com/products/BTC-USD/candles`. Общий запрос обслуживает все мониторы. Режимы не отправляют запросов при переключении. Ключи API не нужны. При ошибке сохраняется последний проверенный снимок в `~/.local/state/coinpaper-live/btc.json`. Через 15 минут появляется отметка об устаревших данных.
+Пока активна тема и разрешены обновления, сервис запрашивает свечи **только выбранной пары** при её выборе и затем раз в минуту. Один публичный HTTPS-запрос к Coinbase Exchange (`api.exchange.coinbase.com/products/{symbol}-USD/candles`) обслуживает все мониторы. Смена оформления не вызывает сетевых запросов. Ключи API не нужны.
+
+Снимки хранятся отдельно в `~/.local/state/coinpaper-live/` в файлах `btc.json`, `eth.json` и `sol.json`. Совместимость с кэшем BTC версии 0.2 сохранена. При смене валюты плагин сразу показывает её кэш. Если снимка ещё нет, до завершения запроса прежний график сохраняет свою исходную подпись. Когда связи нет или обновления выключены, для пары без кэша используется статичный фон. Через 15 минут появляется отметка об устаревших данных.
+
+Цена и экстремумы BTC округляются до целого доллара, ETH и SOL показываются до цента. Пары задаются в `assets.json`. Ключ — тикер на Coinbase Exchange с котировкой в USD, `decimals` — количество знаков после запятой, `glyph` — символ кнопки.
 
 Используются 288 последовательных пятиминутных свечей. Последняя может быть неполной, поэтому окно составляет от 23 ч 55 мин до 24 ч. Процент считается от открытия первой свечи до текущей цены закрытия последней. Линейные графики отображают открытие первой свечи и дальнейшие закрытия. В Terminal тени показывают внутрисвечные экстремумы, а время HIGH и LOW обозначает начало соответствующего 15-минутного интервала по местному времени. Крайние интервалы могут быть неполными. Котировки могут отличаться от агрегированных цен других источников.
 
@@ -44,13 +48,13 @@ python -m unittest discover -s tests -v
 
 ## English
 
-Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint from the image icon. Right-click to cycle. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
+Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint from the image icon. Select BTC, ETH or SOL above the mode list. Right-click cycles wallpaper modes only. The currency stays selected until you change it. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
 
 Run `./install.sh` from a local checkout with Python 3, coreutils and jq. The installer backs up the bar configuration and enables the plugin. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
 
 In Landscape, a green, red or white mountain beacon marks the last price for a positive, negative or flat 24-hour change. The sun follows the computer’s local clock from 06:00 to 18:00, with a crescent moon and stars at night. This stylized cycle needs no location data and continues while price refresh is paused.
 
-With refresh enabled and the theme active, the service fetches public BTC/USD candles from Coinbase Exchange once per minute via HTTPS. It keeps a local snapshot, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The thumbnails use simulated data.
+With refresh enabled and the theme active, the service fetches public candles from Coinbase Exchange via HTTPS when you choose a pair and once per minute for that pair only. BTC prices use whole dollars, ETH and SOL use cents. It caches each pair separately, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The thumbnails use simulated data.
 
 The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
 

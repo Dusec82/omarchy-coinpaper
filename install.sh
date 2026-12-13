@@ -17,7 +17,7 @@ if [[ -f "$base/shell.json" ]]; then
     echo "Saved $backup"
 fi
 mkdir "$dest"
-cp -r ./*.qml ./*.js ./*.frag ./*.qsb ./manifest.json ./LICENSE ./theme ./previews ./i18n "$dest/"
+cp -r ./*.qml ./*.js ./*.frag ./*.qsb ./manifest.json ./assets.json ./LICENSE ./theme ./previews ./i18n "$dest/"
 mkdir "$dest/scripts"
 cp scripts/*.py "$dest/scripts/"
 omarchy-shell shell rescanPlugins >/dev/null

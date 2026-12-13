@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "org.dusec.coinpaper",
   "name": "Coinpaper Live",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "dusec",
   "license": "MIT",
-  "description": "Five live BTC/USD wallpapers, with a shared Coinbase Exchange feed while the Coinpaper Live theme is active.",
+  "description": "Five live wallpapers for BTC, ETH and SOL in USD, with a shared Coinbase Exchange feed while the Coinpaper Live theme is active.",
   "kinds": ["bar-widget", "service"],
   "entryPoints": { "barWidget": "BarWidget.qml", "service": "Service.qml" },
   "barWidget": {

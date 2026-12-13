@@ -42,25 +42,45 @@ class FeedTest(unittest.TestCase):
             quotes.main()
         fetch.assert_not_called()
         fetch.return_value = io.BytesIO(self.payload)
-        with TemporaryDirectory() as tmp, patch.object(quotes,"TARGET",Path(tmp)/"data"), \
+        with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)/"cache"), \
                 patch.object(quotes,"active",side_effect=[True,False]), \
                 patch("scripts.quotes.time.time",return_value=self.now):
             quotes.main()
-            self.assertFalse(quotes.TARGET.exists())
+            self.assertFalse((quotes.CACHE/"btc.json").exists())
 
     @patch("scripts.quotes.urllib.request.urlopen")
     def test_atomic_cache_and_offline(self, fetch):
-        with TemporaryDirectory() as tmp, patch.object(quotes,"TARGET",Path(tmp)/"cache/data"), \
+        with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)/"cache"), \
                 patch.object(quotes,"active",return_value=True), \
                 patch("scripts.quotes.time.time",return_value=self.now), \
                 patch("sys.stdout",new_callable=io.StringIO) as stdout:
             fetch.return_value=io.BytesIO(self.payload)
             quotes.main()
-            data=quotes.TARGET.read_text()
+            data=(quotes.CACHE/"btc.json").read_text()
             self.assertEqual(json.loads(data),json.loads(stdout.getvalue()))
-            self.assertEqual(quotes.TARGET.stat().st_mode & 0o777, 0o600)
+            self.assertEqual((quotes.CACHE/"btc.json").stat().st_mode & 0o777, 0o600)
             for raw in [b"{}", b"[]"*150000, b"{"]:
                 fetch.return_value=io.BytesIO(raw)
                 with self.assertRaises(ValueError):
                     quotes.main()
-                self.assertEqual(quotes.TARGET.read_text(), data)
+                self.assertEqual((quotes.CACHE/"btc.json").read_text(), data)
+
+    @patch("scripts.quotes.urllib.request.urlopen")
+    def test_isolated_pairs(self, fetch):
+        with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)), \
+                patch.object(quotes,"active",return_value=True), \
+                patch("scripts.quotes.time.time",return_value=self.now), \
+                patch("sys.stdout",new_callable=io.StringIO):
+            for bad in ["", "btc", "../BTC", "DOGE", "ETH-USD"]:
+                with self.assertRaises(ValueError):
+                    quotes.main(bad)
+            fetch.assert_not_called()
+            for symbol in ["BTC", "ETH", "SOL"]:
+                fetch.return_value = io.BytesIO(self.payload)
+                quotes.main(symbol)
+                req = fetch.call_args.args[0]
+                self.assertIn(f"/products/{symbol}-USD/candles?", req.full_url)
+            self.assertEqual(fetch.call_count,3)
+            for symbol in ["BTC", "ETH", "SOL"]:
+                path = quotes.CACHE / (symbol.lower()+".json")
+                self.assertEqual(json.loads(path.read_text())["symbol"],symbol)

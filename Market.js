@@ -1,13 +1,26 @@
 .pragma library
 
-// Coinbase Exchange: bucket start, low, high, open, close, BTC volume.
+// Coinbase Exchange: bucket start, low, high, open, close, base asset volume.
 // The first price is the oldest open. Only the last candle can be partial.
-function read(raw, now) {
+function assets(raw) {
+    const registry = JSON.parse(raw)
+    for (const key of Object.keys(registry)) {
+        const item = registry[key]
+        if (!/^[A-Z0-9]{2,10}$/.test(key) || !item || !Number.isInteger(item.decimals)
+            || item.decimals < 0 || item.decimals > 8) delete registry[key]
+    }
+    return registry
+}
+
+function read(raw, now, symbol = "BTC", decimals = 0) {
     if (!raw || raw.length > 100000) return null
     let data
     try { data = JSON.parse(raw) } catch (_) { return null }
     if (!data || !Number.isInteger(data.end) || data.end > now + 60
         || !Array.isArray(data.bars) || data.bars.length !== 288) return null
+    // Only the original BTC cache predates the symbol field.
+    const source = data.symbol === undefined ? "BTC" : data.symbol
+    if (source !== symbol) return null
     const bars = data.bars, rows = [], candles = []
     for (let i = 0; i < bars.length; ++i) {
         const b = bars[i]
@@ -45,7 +58,7 @@ function read(raw, now) {
     const range = Math.max(high - low, 0.001 * price)
     const points = rows.map(p => [(p[0] - rows[0][0]) / span,
                                    0.5 + ((high + low) / 2 - p[1]) / range])
-    return {candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
+    return {symbol, decimals, candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
             highAt: rows[hi][0], lowAt: rows[lo][0],
             change: (price / rows[0][1] - 1) * 100}
 }
@@ -53,7 +66,7 @@ function read(raw, now) {
 // Match shared timestamps. Trim the outgoing tail at the new left edge
 // and grow incoming samples from the previous tip, without shifting peaks.
 function tween(a, b) {
-    if (!a || b.end - a.end > 1800) return null
+    if (!a || a.symbol !== b.symbol || b.end - a.end > 1800) return null
     const left = Math.min(1, Math.max(0, (b.end - b.span - a.end + a.span) / a.span))
     const times = [left, 1]
     for (const p of a.points) if (p[0] > left) times.push(p[0])
@@ -78,8 +91,10 @@ function tween(a, b) {
     return pairs
 }
 
-function money(value) {
-    return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+function money(value, quote) {
+    const parts = value.toFixed(quote ? quote.decimals : 0).split(".")
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+    return parts.join(".")
 }
 
 // A monotone Hermite segment passes through every sample. Horizontal

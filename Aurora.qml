@@ -320,7 +320,7 @@ Item {
             id: value
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            text: marker.record ? "$" + Market.money(marker.high ? marker.record.high : marker.record.low) : ""
+            text: marker.record ? "$" + Market.money(marker.high ? marker.record.high : marker.record.low,marker.record) : ""
             font.pixelSize: Math.max(13,view.unit*(view.portrait ? .027 : .021))
             font.weight: Font.DemiBold
             font.letterSpacing: view.unit*.0005
@@ -331,7 +331,7 @@ Item {
 
     Label {
         x: view.margin; y: view.headerY
-        text: "BTC / USD"
+        text: view.current ? view.current.symbol + " / USD" : ""
         font.pixelSize: view.unit*(view.portrait ? .028 : .022)
         font.letterSpacing: view.unit*.0045
         font.weight: Font.Medium
@@ -380,8 +380,8 @@ Item {
         id: price
         x: view.margin-view.unit*.004
         y: view.priceY
-        readonly property string amount: view.current ? "$" + Market.money(view.current.price) : ""
-        readonly property string prior: view.previous ? "$" + Market.money(view.previous.price) : ""
+        readonly property string amount: view.current ? "$" + Market.money(view.current.price,view.current) : ""
+        readonly property string prior: view.previous ? "$" + Market.money(view.previous.price,view.previous) : ""
         readonly property real slide: Math.min(1,view.progress*1.35)
         spacing: -view.unit*.0033
         Repeater {
