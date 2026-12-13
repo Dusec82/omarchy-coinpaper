@@ -1,0 +1,11 @@
+{
+  "stale": "STALE DATA",
+  "activate": "Apply Coinpaper Live theme",
+  "error": "Could not apply theme",
+  "loading": "Loading BTC / USD…",
+  "offline": "Offline · retrying in one minute",
+  "motion": "Motion",
+  "refresh": "Refresh prices",
+  "paused": "Updates paused",
+  "next": "Right-click for next mode"
+}

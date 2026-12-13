@@ -1,0 +1,53 @@
+# Coinpaper Live
+
+Живые обои BTC/USD для Omarchy 4. Один плагин добавляет кнопку на панель и рисует обои на каждом мониторе в процессе Omarchy Shell. В комплекте есть отдельная тема `coinpaper-live`. Предыдущая установка Coinpaper для работы не нужна.
+
+| Режим | Вид | Что показывает |
+| --- | --- | --- |
+| Aurora | ![Aurora](previews/Aurora.png) | Северное сияние, график со свечением, цена в начале периода и метки экстремумов. |
+| Landscape | ![Landscape](previews/Landscape.png) | Линия цены образует горный хребет. Солнце отмечает последнюю цену. Палитра меняется от холодного ливня через закат и туман до рассвета. |
+| Zen | ![Zen](previews/Zen.png) | Цена, изменение за сутки и тонкая золотая линия. |
+| Terminal | ![Terminal](previews/Terminal.png) | 15-минутные свечи, объём в BTC, временная шкала и экстремумы. |
+| Blueprint | ![Blueprint](previews/Blueprint.png) | Чертёжная сетка, штриховка и прицел на последней точке. При снижении линия становится коралловой. |
+
+Миниатюры получены при тестовом рендеринге на синтетических данных.
+
+## Установка и управление
+
+Нужны Omarchy 4 с Quickshell, Python 3, coreutils и jq. Готовые шейдеры Qt 6 включены. Из корня локальной копии выполните `./install.sh`. Установщик проверяет манифест, сохраняет резервную копию shell.json, копирует файлы в `~/.config/omarchy/plugins/org.dusec.coinpaper/` и добавляет кнопку справа на панель. При наличии плагина с тем же идентификатором установщик остановится без перезаписи.
+
+1. Нажмите значок изображения на панели. Выберите режим по миниатюре.
+2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
+3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Выбор общий для всех экранов. Композиция каждого экрана зависит от его пропорций.
+4. **Анимация** управляет движением обоев и плавным переходом. Системное ограничение анимации, блокировка сеанса и полноэкранное окно также останавливают движение на соответствующем экране. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
+
+При переключении темы плагин убирает слой обоев и прекращает запросы. При возврате загружается локальный снимок и сразу запрашивается новая цена, если обновления разрешены. До первого успешного запроса виден статичный фон без цифр. Настройки записываются в `~/.config/omarchy/coinpaper-live.json`. Для отключения выберите другую тему и выполните `omarchy plugin disable org.dusec.coinpaper`.
+
+## Данные
+
+Пока активна тема и разрешены обновления, сервис раз в минуту выполняет один публичный запрос HTTPS к `api.exchange.coinbase.com/products/BTC-USD/candles`. Общий запрос обслуживает все мониторы. Режимы не отправляют запросов при переключении. Ключи API не нужны. При ошибке сохраняется последний проверенный снимок в `~/.local/state/coinpaper-live/btc.json`. Через 15 минут появляется отметка об устаревших данных.
+
+Используются 288 последовательных пятиминутных свечей. Последняя может быть неполной, поэтому окно составляет от 23 ч 55 мин до 24 ч. Процент считается от открытия первой свечи до текущей цены закрытия последней. Линейные графики отображают открытие первой свечи и дальнейшие закрытия. В Terminal тени показывают внутрисвечные экстремумы, а время HIGH и LOW обозначает начало соответствующего 15-минутного интервала по местному времени. Крайние интервалы могут быть неполными. Котировки могут отличаться от агрегированных цен других источников.
+
+## Проверка и разработка
+
+```bash
+omarchy plugin validate .
+python -m unittest discover -s tests -v
+./tests/run /tmp/coinpaper-live-preview
+./build.sh
+```
+
+Проверка сцен использует PySide6, Xvfb и OpenGL. Она создаёт снимки для растущего и падающего рынка, портретного и сверхширокого мониторов, проверяет быструю смену режимов, отключение движения и предупреждение о давности данных. Для пересборки шейдеров после правок GLSL нужен qsb из qt6-shadertools.
+
+## English
+
+Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint from the image icon. Right-click to cycle. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
+
+Run `./install.sh` from a local checkout with Python 3, coreutils and jq. The installer backs up the bar configuration and enables the plugin. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
+
+With refresh enabled and the theme active, the service fetches public BTC/USD candles from Coinbase Exchange once per minute via HTTPS. It keeps a local snapshot, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The thumbnails use simulated data.
+
+The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
+
+MIT · dusec
