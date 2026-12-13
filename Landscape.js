@@ -1,4 +1,6 @@
 .pragma library
+.import "Sky.js" as Sky
+.import "Colors.js" as Colors
 
 // Sky, upper air, horizon, valley, sunlight, distant slopes, ridge, ink.
 const skies = [
@@ -8,16 +10,12 @@ const skies = [
     [.8,"#09142b","#243659","#fdb775","#a08087","#ffda91","#656185","#263452","#070e20"],
     [4, "#061d2a","#174257","#ffd587","#628c83","#ffdc90","#397274","#163c4a","#061823"]
 ]
-function mix(a,b,f) {
-    const x=Qt.color(a),y=Qt.color(b)
-    return Qt.rgba(x.r+(y.r-x.r)*f,x.g+(y.g-x.g)*f,x.b+(y.b-x.b)*f,1)
-}
 function palette(change) {
     let i=1
     while (i<skies.length-1 && skies[i][0]<change) i++
     const a=skies[i-1], b=skies[i]
     const f=Math.max(0,Math.min(1,(change-a[0])/(b[0]-a[0])))
-    return a.slice(1).map((x,j)=>mix(x,b[j+1],f))
+    return a.slice(1).map((x,j)=>Colors.mix(x,b[j+1],f))
 }
 function hash(n) {
     const x=Math.sin(n*17.78+42.14)*42564.825
@@ -47,7 +45,14 @@ function band(c,w,h,fn,style) {
 }
 function pine(c,x,y,h,n) {
     c.moveTo(x,y-h)
-    const detail=h>42 ? 29 : 6
+    // Distant pines are a few pixels wide. Use a single silhouette there.
+    if (h < 48) {
+        c.lineTo(x-h*.095,y)
+        c.lineTo(x+h*.095,y)
+        c.closePath()
+        return
+    }
+    const detail=21
     for (const sign of [-1,1]) {
         for (let k=0;k<detail;k++) {
             const j=sign<0 ? k : detail-1-k
@@ -57,10 +62,8 @@ function pine(c,x,y,h,n) {
             const rise=h*(.016+.056*f)
             if (sign<0) c.lineTo(x+dx*.27,level-rise)
             c.lineTo(x+dx,level)
-            if (detail>6) {
-                c.lineTo(x+dx*.79,level-rise*.32)
-                c.lineTo(x+dx*.91,level-rise*.48)
-            }
+            c.lineTo(x+dx*.79,level-rise*.32)
+            c.lineTo(x+dx*.91,level-rise*.48)
             if (sign>0) c.lineTo(x+dx*.27,level-rise)
         }
         if (sign<0) {
@@ -74,60 +77,29 @@ function pine(c,x,y,h,n) {
 }
 function paint(c,v,pts,change) {
     const w=v.width,h=v.height,u=v.u
-    const [night,air,haze,fog,sun,far,rock,ink]=palette(change)
+    const clock=Sky.position(v.now,w/h)
+    const colors=Sky.palette(clock,palette(change),change)
+    const [,,haze,fog,sun,far,rock,ink]=colors
     const end=pts[pts.length-1],sx=end.x,sy=end.y
-    const horizon=Math.max(.48,Math.min(.68,sy/h+.044))
-    const sky=c.createLinearGradient(0,0,0,h)
-    sky.addColorStop(0,night)
-    sky.addColorStop(horizon*.62,air)
-    sky.addColorStop(horizon,haze)
-    sky.addColorStop(.86,rock)
-    c.fillStyle=sky
-    c.fillRect(0,0,w,h)
-    for (let i=0;i<320;i++) {
-        const y=hash(i+1982)*h*.45
-        c.fillStyle=Qt.alpha("#e7eeff",(.15+hash(i+95)*.64)*(1-y/(h*.45)))
-        const size=.38+hash(i+1182)*1.3
-        c.fillRect(hash(i)*w,y,size,size)
-    }
     const storm=Math.min(1,Math.max(0,(-change-3.5)/3))
-    const radius=u*.031
-    const halo=c.createRadialGradient(sx,sy,0,sx,sy,u*.58)
-    halo.addColorStop(0,Qt.alpha(sun,.97))
-    halo.addColorStop(.12,Qt.alpha(sun,.56))
-    halo.addColorStop(.43,Qt.alpha(sun,.18))
-    halo.addColorStop(1,Qt.alpha(sun,0))
-    c.fillStyle=halo
-    c.fillRect(0,0,w,h)
-    for (let i=0;i<40;i++) {
-        const x=hash(i+75)*w,y=(.25+hash(i+378)*.37)*h
-        const l=w*(.04+hash(i)*.27)
-        const cloud=c.createLinearGradient(x-l,y,x+l,y)
-        cloud.addColorStop(0,Qt.alpha(sun,0))
-        cloud.addColorStop(.5,Qt.alpha(sun,.042+storm*.024))
-        cloud.addColorStop(1,Qt.alpha(sun,0))
-        c.fillStyle=cloud
-        c.beginPath()
-        c.ellipse(x-l,y,l*2,(.001+hash(i+394)*.008)*h)
-        c.fill()
-    }
+    Sky.draw(c,w,h,u,clock,colors,storm)
     // Distant ridges fall away around the endpoint.
     for (let j=0;j<3;j++) {
-        const tint=mix(haze,far,.29+j*.24)
+        const tint=Colors.mix(haze,far,.33+.1*clock.day+j*.23)
         const g=c.createLinearGradient(0,h*.36,0,h*.79)
         g.addColorStop(0,tint)
-        g.addColorStop(1,mix(fog,haze,.3))
+        g.addColorStop(1,Colors.mix(fog,far,.4*clock.day))
         band(c,w,h,x=>{
             const valley=Math.exp(-Math.pow((x-sx)/(.2*w),2))
             return h*(.455+.057*j+.186*ridge(4*x/w+2,74+j*16)
-                +valley*(sy/h-.31))
+                +valley*(sy/h-.31-.165*clock.day))
         },g)
     }
     // Paint a faceted near face whose upper contour is the price path.
     const slope=c.createLinearGradient(0,v.plotTop,0,h*.866)
-    slope.addColorStop(0,mix(rock,far,.38))
+    slope.addColorStop(0,Colors.mix(rock,far,.38))
     slope.addColorStop(.48,rock)
-    slope.addColorStop(1,mix(far,fog,.74))
+    slope.addColorStop(1,Colors.mix(far,fog,.74))
     c.save()
     c.beginPath()
     c.moveTo(0,pts[0].y+u*.026)
@@ -139,6 +111,7 @@ function paint(c,v,pts,change) {
     c.fillStyle=slope
     c.fill()
     c.clip()
+    const face=Colors.mix("#96bce2","#f7eacd",clock.day)
     for (let i=1;i<pts.length;i++) {
         const a=pts[i-1],b=pts[i],lit=b.y>a.y
         c.beginPath()
@@ -147,13 +120,13 @@ function paint(c,v,pts,change) {
         for(let k=1;k<=5;k++) c.lineTo(b.x+u*(k*.017+hash(i+k)*.026),b.y+u*k*.038)
         c.lineTo(a.x+u*.019,a.y+u*.056)
         c.closePath()
-        c.fillStyle=lit ? Qt.alpha(sun,.024+hash(i)*.059) : Qt.alpha(ink,.07+hash(i)*.25)
+        c.fillStyle=lit ? Qt.alpha(face,(.024+hash(i)*.059)*(1+clock.day*.74)) : Qt.alpha(ink,.07+hash(i)*.25)
         c.fill()
     }
     c.restore()
     const rim=c.createLinearGradient(0,0,w,0)
-    rim.addColorStop(0,Qt.alpha(sun,.36))
-    rim.addColorStop(1,sun)
+    rim.addColorStop(0,Qt.alpha("#e6f4f4",.56))
+    rim.addColorStop(1,Qt.alpha("#e6f4f4",.82))
     c.strokeStyle=rim; c.lineWidth=Math.max(1.1,u*.0017)
     c.lineJoin="round"
     c.beginPath()
@@ -161,7 +134,7 @@ function paint(c,v,pts,change) {
     for(const p of pts) c.lineTo(p.x,p.y)
     c.stroke()
     const summit=pts.reduce((a,b)=>a.y<b.y?a:b)
-    if (Math.abs(summit.x-sx)>radius*1.6 || sy-summit.y>radius*1.6) {
+    if (Math.abs(summit.x-sx)>u*.055 || sy-summit.y>u*.055) {
         c.beginPath()
         c.moveTo(summit.x,summit.y)
         c.lineTo(summit.x,summit.y-u*.033)
@@ -169,12 +142,6 @@ function paint(c,v,pts,change) {
         c.lineTo(summit.x+u*.019,summit.y-u*.028)
         c.lineTo(summit.x,summit.y-u*.022)
         c.fillStyle=sun; c.fill()
-    }
-    for (const f of [3.4,1.9,1]) {
-        c.beginPath()
-        c.arc(sx,sy,f*radius,0,2*Math.PI)
-        c.fillStyle=f===1 ? mix(sun,"#fffde0",.72) : Qt.alpha(sun,.123)
-        c.fill()
     }
     // A veil of mist separates the tree lines from the market ridge.
     const mist=c.createLinearGradient(0,h*.57,0,h*.9)
@@ -184,22 +151,24 @@ function paint(c,v,pts,change) {
     c.fillStyle=mist
     c.fillRect(0,h*.57,w,h*.43)
     for (let j=0;j<4;j++) {
-        const color=mix(rock,ink,.19+j*.27)
-        const hill=x=>Math.max(sy+radius*2.15-Math.abs(x-sx)*.41,h*(.766+.068*j+.088*ridge(x/w*3+12,49+j*8)
+        const color=Colors.mix(Colors.mix(rock,"#37706e",clock.day*.8),ink,.19+j*.27)
+        const hill=x=>Math.max(sy+u*.067-Math.abs(x-sx)*.41,h*(.766+.068*j+.088*ridge(x/w*3+12,49+j*8)
                 +.087*Math.sin(4.5*x/w+1.3*j)-.035*Math.abs(x/w-.5)))
         band(c,w,h,hill,color)
         c.beginPath()
         for (let i=0;i<500;i++) {
             const x=hash(i+374*j)*w
-            const height=u*(.005+.009*j)*(.3+hash(i+47)*1.2)
+            const height=Math.min(47,u*(.005+.009*j)*(.3+hash(i+47)*1.2))
             pine(c,x,hill(x)+height*.1,height,i)
-        }
-        if (j===3) for(let i=0;i<46;i++) {
-            const x=(i%2 ? hash(i)*.18 : 1-hash(i)*.15)*w
-            if (Math.abs(x-sx)>radius*1.95) pine(c,x,hill(x)+10,u*(.065+hash(i+21)*.20),i)
         }
         c.fillStyle=color
         c.fill()
+        if (j===3) for(let i=0;i<46;i++) {
+            c.beginPath()
+            const x=(i%2 ? hash(i)*.18 : 1-hash(i)*.15)*w
+            if (Math.abs(x-sx)>u*.061) pine(c,x,hill(x)+10,u*(.065+hash(i+21)*.20),i)
+            c.fill()
+        }
     }
     if (storm>0) {
         c.strokeStyle=Qt.alpha("#b4cbe0",.15*storm)
@@ -212,4 +181,53 @@ function paint(c,v,pts,change) {
         }
         c.stroke()
     }
+    // Place the price light above mist and rain, even at the 24h low.
+    c.save()
+    c.translate(sx,sy)
+    c.scale(u/1080,u/1080)
+    beacon(c,v.beaconColors)
+    c.restore()
+}
+
+function radial(c,x,y,r,color,strength) {
+    const grad=c.createRadialGradient(x,y,0,x,y,r)
+    grad.addColorStop(0,Qt.alpha(color,strength))
+    grad.addColorStop(.21,Qt.alpha(color,strength*.54))
+    grad.addColorStop(.52,Qt.alpha(color,strength*.16))
+    grad.addColorStop(1,Qt.alpha(color,0))
+    c.fillStyle=grad
+    c.fillRect(x-r,y-r,2*r,2*r)
+}
+function dot(c,x,y,r,colour) {
+    c.beginPath()
+    c.arc(x,y,r,0,Math.PI*2)
+    c.fillStyle=colour
+    c.fill()
+}
+function line(c,x,y,xx,yy,col,lw) {
+    c.beginPath()
+    c.moveTo(x,y)
+    c.lineTo(xx,yy)
+    c.strokeStyle=col
+    c.lineWidth=lw
+    c.stroke()
+}
+function beacon(c,p) {
+    c.save()
+    c.scale(1,8.2)
+    radial(c,0,-6,16,p.glow,.44)
+    c.restore()
+    const beam=c.createLinearGradient(0,0,0,-163)
+    beam.addColorStop(0,p.light)
+    beam.addColorStop(.14,p.core)
+    beam.addColorStop(.36,p.line)
+    beam.addColorStop(.68,Qt.alpha(p.line,.58))
+    beam.addColorStop(1,Qt.alpha(p.line,0))
+    line(c,0,0,0,-163,beam,2.4)
+    radial(c,0,-4,45,p.glow,.58)
+    radial(c,0,0,17,p.glow,.99)
+    line(c,-13,0,13,0,Qt.alpha(p.light,.55),.9)
+    dot(c,0,0,5.9,p.line)
+    dot(c,0,0,4.2,p.core)
+    dot(c,0,0,2.7,p.light)
 }

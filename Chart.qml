@@ -3,6 +3,7 @@ import QtQuick
 import "Market.js" as Market
 import "Draft.js" as Draft
 import "Landscape.js" as Scenery
+import "Colors.js" as Colors
 
 Item {
     id: view
@@ -28,7 +29,10 @@ Item {
     property var pairs: null
     property real t: 1
     property real trend: 0
-    property color accent: zen ? "#c7a773" : land ? Scenery.palette(trend)[4]
+    readonly property int skyMinute: land ? Math.floor(now/60000) : 0
+    onSkyMinuteChanged: if (land && canvas) canvas.requestPaint()
+    readonly property var beaconColors: land ? Colors.beacon(old ? old.change : trend, trend, t) : null
+    property color accent: zen ? "#c7a773" : land ? beaconColors.text
         : blue ? (trend >= 0 ? "#65eaff" : "#ff996d") : (trend >= 0 ? "#58dcb2" : "#ff796e")
     Behavior on accent { enabled: view.motion && !!view.old && !view.land; ColorAnimation { duration: 1300 } }
     readonly property string delta: quote ? (quote.change < 0 ? "−" : "+") + Math.abs(quote.change).toFixed(2) + "%" : ""
@@ -53,7 +57,7 @@ Item {
     }
     onMotionChanged: if (!motion && slide.running) slide.complete()
     onTChanged: if (t === 1) canvas.requestPaint()
-    onAccentChanged: if (canvas) canvas.requestPaint()
+    onAccentChanged: if (!land && canvas) canvas.requestPaint()
     Timer {
         interval: view.land ? 65 : 42
         repeat: true; running: slide.running

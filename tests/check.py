@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 import json
 import random
 import sys
@@ -35,6 +36,15 @@ def record(level, context, message):
 qInstallMessageHandler(record)
 out = Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=True)
+def wait_until(condition, timeout_ms=2500):
+    deadline = time.monotonic() + timeout_ms / 1000
+    while not condition():
+        if time.monotonic() > deadline:
+            return False
+        QTest.qWait(15)
+    return True
+
+
 def grab(name):
     QTest.qWait(170)
     image = w.grabWindow()
@@ -60,6 +70,49 @@ for direction,trend in [("",8),("-down",-10)]:
         assert root.property('displayed') == mode
         grab(mode+direction)
 
+# Hold one snapshot while moving only the local clock, including offline use.
+root.setProperty("mode","Landscape")
+red = root.property("marker")
+assert red.red() > red.green()
+day = (datetime.now() - timedelta(days=1)).replace(second=0, microsecond=0)
+def clock(hour, minute=0):
+    root.setProperty("now",day.replace(hour=hour,minute=minute).timestamp()*1000)
+
+clock(1)
+night = grab("night")
+assert root.property("sunlight")==0
+clock(6,40)
+grab("dawn")
+clock(9)
+morning = grab("morning")
+east, lower = root.property("sunX"),root.property("sunY")
+clock(12)
+noon = grab("noon")
+noon_x, noon_y = root.property("sunX"),root.property("sunY")
+assert noon != morning and noon != night and root.property("sunlight")==1
+assert east < noon_x and lower > noon_y
+clock(15)
+grab("afternoon")
+assert root.property("sunX") > noon_x and root.property("sunY") > noon_y
+clock(17,10)
+grab("sunset")
+clock(18)
+assert root.property("sunlight")==0
+clock(12)
+root.setProperty("inputRows",fixture(8))
+green = root.property("marker")
+assert green.green() > green.red()
+assert (noon_x,noon_y) == (root.property("sunX"),root.property("sunY"))
+grab("noon-up")
+root.setProperty("motion",True)
+root.setProperty("inputRows",fixture(-10))
+# Wait for the first changing frame instead of assuming a fixed GPU latency.
+assert wait_until(lambda: root.property("slideProgress")>0)
+assert root.property("marker") not in (red, green)
+assert wait_until(lambda: root.property("marker")==red)
+root.setProperty("mode","Blueprint")
+assert wait_until(lambda: root.property("displayed")=="Blueprint")
+root.setProperty("now",time.time()*1000)
 root.setProperty("motion",True)
 root.setProperty("inputRows",fixture(4))
 QTest.qWait(260)

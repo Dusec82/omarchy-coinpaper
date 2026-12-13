@@ -5,12 +5,14 @@
 | Режим | Вид | Что показывает |
 | --- | --- | --- |
 | Aurora | ![Aurora](previews/Aurora.png) | Северное сияние, график со свечением, цена в начале периода и метки экстремумов. |
-| Landscape | ![Landscape](previews/Landscape.png) | Линия цены образует горный хребет. Солнце отмечает последнюю цену. Палитра меняется от холодного ливня через закат и туман до рассвета. |
+| Landscape | ![Landscape](previews/Landscape.png) | Горный маяк отмечает последнюю цену на хребте. При росте за 24 часа он зелёный, при снижении красный, при нулевом изменении белый. |
 | Zen | ![Zen](previews/Zen.png) | Цена, изменение за сутки и тонкая золотая линия. |
 | Terminal | ![Terminal](previews/Terminal.png) | 15-минутные свечи, объём в BTC, временная шкала и экстремумы. |
 | Blueprint | ![Blueprint](previews/Blueprint.png) | Чертёжная сетка, штриховка и прицел на последней точке. При снижении линия становится коралловой. |
 
 Миниатюры получены при тестовом рендеринге на синтетических данных.
+
+В Landscape положение солнца зависит от местного времени компьютера. С 06:00 до 18:00 солнце проходит по дуге слева направо, достигая верхней точки в полдень. Ночью видны месяц и звёзды. Это условный суточный цикл без геолокации. Освещение обновляется каждую минуту, даже если получение котировок приостановлено. Изменение цены влияет на цвет маяка и погоду.
 
 ## Установка и управление
 
@@ -45,6 +47,8 @@ python -m unittest discover -s tests -v
 Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint from the image icon. Right-click to cycle. Each display has its own layout with a shared selection and price history. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
 
 Run `./install.sh` from a local checkout with Python 3, coreutils and jq. The installer backs up the bar configuration and enables the plugin. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
+
+In Landscape, a green, red or white mountain beacon marks the last price for a positive, negative or flat 24-hour change. The sun follows the computer’s local clock from 06:00 to 18:00, with a crescent moon and stars at night. This stylized cycle needs no location data and continues while price refresh is paused.
 
 With refresh enabled and the theme active, the service fetches public BTC/USD candles from Coinbase Exchange once per minute via HTTPS. It keeps a local snapshot, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The thumbnails use simulated data.
 
