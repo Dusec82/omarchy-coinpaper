@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 from PySide6.QtCore import QUrl, Qt, qInstallMessageHandler
 from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlComponent
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QTest
 
@@ -34,6 +35,11 @@ def record(level, context, message):
     print(message)
     errors.append(message)
 qInstallMessageHandler(record)
+regression = QQmlComponent(w.engine(), QUrl.fromLocalFile(str(Path(__file__).with_name("Regressions.qml").resolve())))
+feed = regression.create()
+assert feed is not None, regression.errors()
+assert feed.run(), errors
+print("Feed, lock and chart regressions OK")
 out = Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=True)
 def wait_until(condition, timeout_ms=2500):

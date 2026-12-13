@@ -1,4 +1,5 @@
 """One bounded public USD candle request. No credentials or user data."""
+import fcntl
 import json
 import math
 import os
@@ -42,6 +43,45 @@ def active():
     return THEME.read_text().strip() == "coinpaper-live"
 
 
+def read_cache(target, symbol):
+    """Ignore invalid, misfiled or future snapshots instead of pinning them."""
+    try:
+        data = json.loads(target.read_bytes())
+        if not isinstance(data, dict) or data.get("symbol", "BTC") != symbol:
+            return None
+        end = data["end"]
+        if type(end) is not int or end > time.time() + 60:
+            return None
+        bars = data["bars"]
+        if not isinstance(bars, list) or len(bars) != 288:
+            return None
+        checked = snapshot(bars, end)
+        if checked["bars"] != bars or checked["end"] != end:
+            return None
+        return data
+    except (OSError, KeyError, ValueError, TypeError, OverflowError):
+        return None
+
+
+def publish(target, data):
+    # A previous shell instance can still be finishing a request. Lock a
+    # stable path, since replacing the cache file changes its inode.
+    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (CACHE / ".publish.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        cached = read_cache(target, data["symbol"])
+        if cached and cached["end"] >= data["end"]:
+            return cached
+        with tempfile.NamedTemporaryFile(dir=CACHE, delete=False, mode="w") as f:
+            try:
+                json.dump(data, f, separators=(",", ":"), allow_nan=False)
+                f.flush()
+                os.replace(f.name, target)
+            finally:
+                Path(f.name).unlink(missing_ok=True)
+        return data
+
+
 def main(symbol="BTC"):
     if not re.fullmatch(r"[A-Z0-9]{2,10}", symbol) or symbol not in ASSETS:
         raise ValueError("unsupported symbol")
@@ -61,10 +101,7 @@ def main(symbol="BTC"):
     data["symbol"] = symbol
     if not active():
         return
-    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=CACHE, delete=False, mode="w") as f:
-        json.dump(data, f, separators=(",", ":"), allow_nan=False)
-    os.replace(f.name, target)
+    data = publish(target, data)
     print(json.dumps(data, separators=(",", ":")))
 
 

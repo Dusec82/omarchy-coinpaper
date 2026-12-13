@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "org.dusec.coinpaper",
   "name": "Coinpaper Live",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "dusec",
   "license": "MIT",
   "description": "Five live wallpapers for BTC, ETH and SOL in USD, with a shared Coinbase Exchange feed while the Coinpaper Live theme is active.",

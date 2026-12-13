@@ -45,18 +45,28 @@ function reference(c,v,y) {
     line(c,v.edge,y,v.width-v.edge,y,"rgba(196,218,237,.43)")
     c.setLineDash([])
 }
+// Quarter-hour buckets have partial edges. Match them by timestamp and
+// interpolate both grids, including the bucket sliding off the left edge.
+function candleFrame(previous, current, t, edge, span) {
+    const old = previous && t < 1 ? previous : current
+    const from = span/old.length, to = span/current.length
+    const shift = (current[0][0]-old[0][0])/900
+    const bars = [], positions = [], opacity = []
+    function flat(time, price) { return [time,price,price,price,price,0] }
+    for (let i=-shift; i<current.length; i++) {
+        const a = old[i+shift], b = current[i]
+        const start = a || flat(b[0],old[old.length-1][4])
+        const end = b || flat(a[0],current[0][3])
+        bars.push(t === 1 ? end : end.map((n,j) => start[j]+(n-start[j])*t))
+        positions.push(edge + (i+shift+.5)*from*(1-t) + (i+.5)*to*t)
+        opacity.push(!a ? t : !b ? 1-t : 1)
+    }
+    return {bars, positions, opacity, dx: from+(to-from)*t}
+}
 function terminal(c,v) {
     const q=v.quote, h=v.height, w=v.width
-    let bars=q.candles
-    if (v.old && v.t<1) {
-        const previous=v.old.candles
-        const shift=(bars[0][0]-previous[0][0])/900
-        bars=bars.map((b,i)=>{
-            const before=previous[i+shift] || [b[0],b[3],b[3],b[3],b[3],0]
-            return b.map((val,j)=>j===0 ? val : before[j]+(val-before[j])*v.t)
-        })
-    }
-    const dx=v.span/bars.length, bw=Math.max(2,dx*.57), base=h*.876
+    const frame=candleFrame(v.old && v.old.candles,q.candles,v.t,v.edge,v.span)
+    const bars=frame.bars, bw=Math.max(2,frame.dx*.57), base=h*.876
     let hi=0,lo=0,maxVolume=0
     bars.forEach((b,i) => {
         if (b[2]>bars[hi][2]) hi=i
@@ -65,7 +75,7 @@ function terminal(c,v) {
     })
     const ceiling=bars[hi][2],floor=bars[lo][1], range=Math.max(ceiling-floor,.001*q.price)
     const y=n => v.plotTop + v.depth*(.5+((ceiling+floor)*.5-n)/range)
-    const x=i => v.edge+dx*(i+.5)
+    const x=i => frame.positions[i]
     const glow=c.createRadialGradient(w*.84,h*.45,0,w*.84,h*.45,w*.72)
     glow.addColorStop(0,Qt.alpha(v.accent,.068))
     glow.addColorStop(1,"transparent")
@@ -86,19 +96,33 @@ function terminal(c,v) {
         }
     }
     c.setLineDash([])
-    reference(c,v,y(q.baseline))
+    const baseline = v.old ? v.old.baseline*(1-v.t)+q.baseline*v.t : q.baseline
+    reference(c,v,y(baseline))
     bars.forEach((b,i) => {
+        c.globalAlpha=frame.opacity[i]
         const dir=b[4]>=b[3], color=dir ? "#54d3ac" : "#f47670"
         const opening=y(b[3]),close=y(b[4])
         line(c,x(i),y(b[1]),x(i),y(b[2]),color,Math.max(1,bw*.14))
         c.fillStyle=color
         c.fillRect(x(i)-bw/2,Math.min(opening,close),bw,Math.max(1,Math.abs(opening-close)))
-        c.globalAlpha=.43
+        c.globalAlpha=.43*frame.opacity[i]
         c.fillRect(x(i)-bw/2,base,bw,-h*.087*b[5]/Math.max(.0001,maxVolume))
         c.globalAlpha=1
     })
     label(c,v,x(hi),y(ceiling),true,ceiling,bars[hi][0])
     label(c,v,x(lo),y(floor),false,floor,bars[lo][0])
+}
+function blueprintMarker(v,pts,high) {
+    const index = high ? v.quote.hi : v.quote.lo
+    if (!v.pairs || v.t >= 1) return pts[index]
+    // A tween includes timestamps from both snapshots. Follow the sample
+    // carrying the label's time even when several prices are identical.
+    const target = v.quote.points[index][0]
+    let best = 0
+    for (let i=1; i<v.pairs.length; i++) {
+        if (Math.abs(v.pairs[i][2]-target) < Math.abs(v.pairs[best][2]-target)) best = i
+    }
+    return pts[best]
 }
 function blueprint(c,v,pts) {
     const w=v.width,h=v.height,u=v.u, a=v.accent
@@ -153,7 +177,7 @@ function blueprint(c,v,pts) {
     dot(c,end,u*.005,"#fffdf1")
     const q=v.quote
     for (const high of [true,false]) {
-        const p=pts.reduce((a,b)=>(high ? a.y<b.y : a.y>b.y) ? a : b)
+        const p=blueprintMarker(v,pts,high)
         label(c,v,p.x,p.y,high,high?q.high:q.low,high?q.highAt:q.lowAt)
     }
 }

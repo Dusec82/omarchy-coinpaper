@@ -6,31 +6,21 @@ import Quickshell.Hyprland
 import qs.Commons
 import "Market.js" as Market
 
-Item {
+FeedState {
     id: service
     property var shell: null
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
-    property var assets: ({})
-    readonly property var symbols: Object.keys(assets)
-    property string symbol: "BTC"
     property int generation: 0
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
     property string mode: "Aurora"
-    property bool animate: true
-    property bool refresh: true
     property bool initialized: false
     property bool activeTheme: false
     property bool failed: false
     property bool activationFailed: false
     readonly property bool activating: activation.running
     readonly property bool polling: initialized && activeTheme && refresh
-    // While fetching a new pair, keep the old scene intact with its original label.
-    property var quote: null
-    readonly property var selectedQuote: quote && quote.symbol === symbol ? quote : null
-    property double now: Date.now()
-
     Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
     FileView {
         id: prefs
@@ -109,17 +99,8 @@ Item {
             return
         }
         cache.path = home + "/.local/state/coinpaper-live/" + symbol.toLowerCase() + ".json"
-        accept(cache.text())
-        if (!refresh && !selectedQuote) quote = null
+        restoreQuote(cache.text())
         Qt.callLater(update)
-    }
-    function accept(raw) {
-        if (!activeTheme || symbols.indexOf(symbol) < 0) return false
-        const next = Market.read(raw, Date.now()/1000, symbol, assets[symbol].decimals)
-        if (!next) return false
-        now = Date.now()
-        if (!selectedQuote || next.end > selectedQuote.end) quote = next
-        return true
     }
     function update() {
         if (!polling || feed.busy || symbols.indexOf(symbol) < 0) return
@@ -175,8 +156,7 @@ Item {
                 mode: service.mode
                 now: service.now
                 staleText: strings.t("stale")
-                motion: service.animate && !Style.reduceMotion
-                        && !(service.shell && service.shell.sessionLocked)
+                motion: service.motionAllowed && !Style.reduceMotion
                         && !(panel.workspace && panel.workspace.hasFullscreen)
             }
         }

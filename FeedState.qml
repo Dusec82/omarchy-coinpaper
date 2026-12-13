@@ -1,0 +1,32 @@
+import QtQuick
+import "Market.js" as Market
+
+// Keep selection and cache validation independent of shell I/O.
+Item {
+    property bool refresh: true
+    property bool sessionLocked: false
+    property bool animate: true
+    readonly property bool motionAllowed: animate && !sessionLocked
+    property var assets: ({})
+    readonly property var symbols: Object.keys(assets)
+    property string symbol: "BTC"
+    // While fetching a new pair, keep the old scene intact with its original label.
+    property var quote: null
+    readonly property var selectedQuote: quote && quote.symbol === symbol ? quote : null
+    property double now: Date.now()
+
+    function accept(raw) {
+        if (symbols.indexOf(symbol) < 0) return false
+        const next = Market.read(raw, Date.now()/1000, symbol, assets[symbol].decimals)
+        if (!next) return false
+        now = Date.now()
+        // onSymbolChanged runs before selectedQuote necessarily rebinds.
+        // Timestamps are comparable only within one instrument.
+        if (!quote || quote.symbol !== next.symbol || next.end > quote.end) quote = next
+        return true
+    }
+    function restoreQuote(raw) {
+        accept(raw)
+        if (!refresh && quote && quote.symbol !== symbol) quote = null
+    }
+}

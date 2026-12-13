@@ -11,6 +11,7 @@ BarWidget {
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
     readonly property var live: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
+    LockRelay { bar: root.bar; service: root.live }
     readonly property bool applied: !!live && live.activeTheme
     readonly property color ink: Commons.Color.popups.text
     readonly property color highlight: Commons.Color.accent

@@ -84,3 +84,34 @@ class FeedTest(unittest.TestCase):
             for symbol in ["BTC", "ETH", "SOL"]:
                 path = quotes.CACHE / (symbol.lower()+".json")
                 self.assertEqual(json.loads(path.read_text())["symbol"],symbol)
+
+    @patch("scripts.quotes.urllib.request.urlopen")
+    def test_delayed_response_keeps_newer_snapshot(self, fetch):
+        previous = [[self.start-300, 1, 5, 2, 4, 8]] + self.rows[:-1]
+        with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
+                patch.object(quotes, "active", return_value=True), \
+                patch("scripts.quotes.time.time", side_effect=[self.now, self.now+60, self.now+60]), \
+                patch("sys.stdout", new_callable=io.StringIO) as stdout:
+            fetch.side_effect = [io.BytesIO(self.payload), io.BytesIO(json.dumps(previous).encode())]
+            quotes.main("ETH")
+            target = quotes.CACHE / "eth.json"
+            original = target.read_bytes()
+            quotes.main("ETH")
+            self.assertEqual(target.read_bytes(), original)
+            first, second = stdout.getvalue().splitlines()
+            self.assertEqual(json.loads(second), json.loads(first))
+            self.assertEqual(json.loads(second)["end"], self.now)
+
+    def test_invalid_cache_cannot_block_recovery(self):
+        with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
+                patch("scripts.quotes.time.time", return_value=self.now):
+            target = quotes.CACHE / "btc.json"
+            valid = quotes.snapshot(self.rows, self.now)
+            fresh = dict(valid, symbol="BTC")
+            for bad in [None, dict(valid, symbol="ETH"), dict(valid, end=self.now+100),
+                        dict(valid, bars=self.rows[::-1]), dict(valid, bars=[])]:
+                target.write_text(json.dumps(bad))
+                quotes.publish(target, fresh)
+                self.assertEqual(json.loads(target.read_text()), fresh)
+            target.write_text(json.dumps(valid))
+            self.assertEqual(quotes.publish(target, dict(fresh, end=self.now-1)), valid)
