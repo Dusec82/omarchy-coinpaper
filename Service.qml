@@ -18,6 +18,7 @@ FeedState {
     property int generation: 0
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
     property string mode: "Aurora"
+    property var city: null
     property bool initialized: false
     property bool activeTheme: false
     property bool failed: false
@@ -42,6 +43,10 @@ FeedState {
         assets = Market.assets(catalog.text())
         try {
             const cfg = JSON.parse(prefs.text())
+            const place = cfg.city
+            if (place && typeof place.name === "string" && place.name.length
+                    && Number.isFinite(place.lat) && Math.abs(place.lat) <= 90
+                    && Number.isFinite(place.lon) && Math.abs(place.lon) <= 180) city = place
             if (symbols.indexOf(cfg.symbol) >= 0) symbol = cfg.symbol
             if (modes.indexOf(cfg.mode) >= 0) mode = cfg.mode
             animate = cfg.animate !== false
@@ -53,7 +58,7 @@ FeedState {
         resetFeed()
     }
     function save() {
-        prefs.setText(JSON.stringify({mode, symbol, animate, refresh, powerProfile, pauseCovered}) + "\n")
+        prefs.setText(JSON.stringify({mode, city, symbol, animate, refresh, powerProfile, pauseCovered}) + "\n")
     }
     function selectProfile(name) {
         if (profiles.indexOf(name) < 0 || name === powerProfile) return
@@ -195,6 +200,7 @@ FeedState {
                 anchors.fill: parent
                 quote: service.quote
                 mode: service.mode
+                city: service.city
                 now: service.now
                 staleText: strings.t("stale")
                 motion: service.motionAllowed && !Style.reduceMotion

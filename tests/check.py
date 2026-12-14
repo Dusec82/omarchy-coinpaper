@@ -118,6 +118,26 @@ green = root.property("marker")
 assert green.green() > green.red()
 assert (noon_x,noon_y) == (root.property("sunX"),root.property("sunY"))
 grab("noon-up")
+
+def sky(lat, lon, instant):
+    root.setProperty("city", {"lat": lat, "lon": lon})
+    root.setProperty("now", datetime.fromisoformat(instant).timestamp()*1000)
+
+sky(69.65, 18.96, "2024-06-21T00:00Z")
+assert root.property("sunlight") == 1
+grab("midnight-sun")
+sky(69.65, 18.96, "2024-12-21T11:00Z")
+assert root.property("sunlight") == 0
+grab("polar-winter")
+sky(51.5, 0, "2024-03-25T00:00Z")
+assert root.property("moonFraction") > .99 and root.property("moonVisible") == 1
+grab("full-moon")
+sky(51.5, 0, "2024-04-08T18:00Z")
+assert root.property("moonFraction") < .01
+sky(51.5, 0, "2024-03-25T12:00Z")
+assert root.property("moonVisible") == 0 and root.property("sunlight") == 1
+root.setProperty("city", None)
+clock(12)
 root.setProperty("motion",True)
 root.setProperty("inputRows",fixture(-10))
 # Wait for the first changing frame instead of assuming a fixed GPU latency.

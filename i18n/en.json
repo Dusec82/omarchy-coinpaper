@@ -13,5 +13,12 @@
   "auto": "Auto",
   "normal": "Normal",
   "eco": "Eco",
-  "covered": "Pause when covered"
+  "covered": "Pause when covered",
+  "city": "City",
+  "selectCity": "Choose a city",
+  "cityHint": "Type a city name",
+  "noCity": "No cities found",
+  "cityError": "City search unavailable",
+  "localCycle": "Computer clock · 06–18",
+  "resetCity": "Clear city and use computer clock"
 }

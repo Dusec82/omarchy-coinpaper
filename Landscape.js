@@ -149,7 +149,7 @@ function market(c,v,pts,light) {
         for(let k=1;k<=5;k++) c.lineTo(b.x+u*(k*.017+hash(i+k)*.026),b.y+u*k*.038)
         c.lineTo(a.x+u*.019,a.y+u*.056)
         c.closePath()
-        c.fillStyle=lit ? Qt.alpha(face,(.024+hash(i)*.059)*(1+clock.day*.74)) : Qt.alpha(ink,.07+hash(i)*.25)
+        c.fillStyle=lit ? Qt.alpha(face,(.024+hash(i)*.059)*(1+clock.day*.74+(clock.moonlight || 0)*.62)) : Qt.alpha(ink,.07+hash(i)*.25)
         c.fill()
     }
     c.restore()

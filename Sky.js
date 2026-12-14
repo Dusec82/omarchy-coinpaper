@@ -1,4 +1,5 @@
 .pragma library
+.import "data/SunCalc.mjs" as SunCalc
 .import "Colors.js" as Colors
 
 // Local wall-clock cycle. The sun never follows a market coordinate.
@@ -6,7 +7,38 @@ function smooth(a,b,n) {
     const f=Math.max(0,Math.min(1,(n-a)/(b-a)))
     return f*f*(3-2*f)
 }
-function position(now,aspect) {
+const rad=Math.PI/180
+
+// Compress the celestial hemisphere onto the landscape. East is on the left.
+function project(body,aspect) {
+    const altitude=body.altitude*rad
+    const inset=.18+.27*(1-smooth(.9,1.7,aspect))
+    const east=Math.sin(body.azimuth*rad)*Math.cos(altitude)
+    return {
+        x:inset+(.87-inset)*(.5-.5*east),
+        y:.455-.35*Math.sin(altitude),
+        visible:smooth(-.26,.45,body.altitude)
+    }
+}
+function astronomical(now,aspect,city) {
+    const date=new Date(now)
+    const sun=SunCalc.getPosition(date,city.lat,city.lon)
+    const body=SunCalc.getMoonPosition(date,city.lat,city.lon)
+    const phase=SunCalc.getMoonIllumination(date)
+    const moon=project(body,aspect)
+    moon.fraction=phase.fraction
+    moon.tilt=-(phase.angle-body.parallacticAngle)*rad-Math.PI/2
+    const clock=project(sun,aspect)
+    clock.light=smooth(-12,1,sun.altitude)
+    clock.day=smooth(0,18,sun.altitude)
+    clock.moon=moon
+    // Quantize indirect light so the forest can reuse its cached texture.
+    const strength=phase.fraction**2*smooth(0,35,body.altitude)*(1-clock.light)
+    clock.moonlight=Math.round(32*strength)/32
+    return clock
+}
+function position(now,aspect,city) {
+    if (city) return astronomical(now,aspect,city)
     const d=new Date(now)
     const hour=d.getHours()+d.getMinutes()/60
     const phase=Math.max(0,Math.min(1,(hour-6)/12))
@@ -28,7 +60,9 @@ const day=["#3782b0","#87bed3","#ffefcd","#bfd3c7","#ffde91","#52819a","#254d62"
 function palette(clock,weather,change) {
     const weight=.52*smooth(.25,5,Math.abs(change))
     return weather.map((hue,i)=>{
-        const dark=Colors.mix(night[i],hue,weight*.72)
+        const base=Colors.mix(night[i],hue,weight*.72)
+        const dark=clock.moonlight ? Colors.mix(base,"#a4caff",
+            clock.moonlight*[.035,.09,.16,.21,0,.13,.08,.025][i]) : base
         const bright=Colors.mix(day[i],hue,weight)
         const twilight=Colors.mix(hue,["#142b4c","#905e78","#ffbd77","#b88284",
             "#ffce7e","#74617a","#393853","#10182a"][i],.44)
@@ -73,6 +107,28 @@ function cloud(c,x,y,w,h,opacity,seed) {
     }
     c.restore()
 }
+function drawMoon(c,w,h,u,clock,storm) {
+    const m=clock.moon
+    if (!m.visible || m.fraction<.001) return
+    const x=m.x*w,y=m.y*h,r=u*.019
+    c.save()
+    c.globalAlpha=m.visible*(1-.65*storm)*(1-.68*clock.light)
+    diffuse(c,x,y,u*.16,"#a0c9ff",.17*m.fraction*(1-clock.light))
+    diffuse(c,x,y,u*.049,"#cfeaff",.27*m.fraction*(1-clock.light))
+    c.translate(x,y)
+    c.rotate(m.tilt)
+    c.beginPath()
+    c.arc(0,0,r,-Math.PI/2,Math.PI/2)
+    // Project the terminator as a half ellipse from bottom to top.
+    for(let i=0;i<=48;i++) {
+        const a=i*Math.PI/48
+        c.lineTo(r*(1-2*m.fraction)*Math.sin(a),r*Math.cos(a))
+    }
+    c.closePath()
+    c.fillStyle="#e1efff"
+    c.fill()
+    c.restore()
+}
 function draw(c,w,h,u,clock,colors,storm) {
     const [top,air,haze,,warm,,rock]=colors
     const sky=c.createLinearGradient(0,0,0,h)
@@ -85,7 +141,7 @@ function draw(c,w,h,u,clock,colors,storm) {
     c.save()
     if (clock.light<1) {
         c.globalAlpha=(1-clock.light)*(1-.66*storm)
-        const mx=.667*w,my=.177*h
+        c.globalAlpha*=1-.62*(clock.moonlight || 0)
         for(let i=0;i<850;i++) {
             const x=Math.abs((Math.sin(i*178.21)*23481.324)%1)*w
             const y=Math.abs((Math.sin(i*31.12)*9571.2)%1)*h*.48
@@ -94,6 +150,13 @@ function draw(c,w,h,u,clock,colors,storm) {
             const size=(.6+1.3*a*a*a)*u/1080
             c.fillRect(x,y,size,size)
         }
+    }
+    if (clock.moon) {
+        c.globalAlpha=1
+        drawMoon(c,w,h,u,clock,storm)
+    }
+    else if (clock.light<1) {
+        const mx=.667*w,my=.177*h
         diffuse(c,mx,my,u*.11,"#b8d5ff",.10)
         diffuse(c,mx,my,u*.032,"#cfeaff",.17)
         c.save()

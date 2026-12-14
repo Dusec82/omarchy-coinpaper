@@ -13,7 +13,7 @@ Item {
     // Colour changes below a tenth of a percentage point are imperceptible
     // in the scenery. The price, ridge and beacon retain full precision.
     readonly property real weather: Math.round(chart.trend*10)/10
-    readonly property var clock: Sky.position(chart.now,width/Math.max(1,height))
+    readonly property var clock: Sky.position(chart.now,width/Math.max(1,height),chart.city)
     readonly property var light: Scenery.lighting(clock,weather)
     readonly property real targetY: {
         const q=chart.quote
@@ -26,8 +26,8 @@ Item {
         return start+(targetY-start)*chart.t
     }
     // The positions of the sun and the valley never invalidate the forest.
-    readonly property string tintKey: [weather,clock.light,clock.day].join("/")
-    readonly property string skyKey: [tintKey,clock.light ? clock.x : 0,Math.round(targetY/8)].join("/")
+    readonly property string tintKey: [weather,clock.light,clock.day,clock.moonlight || 0].join("/")
+    readonly property string skyKey: [tintKey,clock.moon ? [clock.x,clock.y,clock.moon.x,clock.moon.y,clock.moon.fraction] : clock.light ? clock.x : 0,Math.round(targetY/8)].join("/")
     function requestPaint() { ridge.requestPaint() }
 
     component Layer: Canvas {

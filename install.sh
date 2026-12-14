@@ -36,7 +36,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 mkdir -p "$stage/scripts"
-cp -r ./*.qml ./*.js ./*.frag ./*.qsb ./manifest.json ./assets.json ./LICENSE ./theme ./previews ./i18n "$stage/"
+cp -r ./*.qml ./*.js ./*.frag ./*.qsb ./manifest.json ./assets.json ./LICENSE ./theme ./previews ./i18n ./data "$stage/"
 cp scripts/*.py "$stage/scripts/"
 omarchy plugin validate "$stage"
 identity=$(stat -c '%d:%i' "$stage")

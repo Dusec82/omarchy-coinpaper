@@ -44,7 +44,13 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 [Полноразмерные снимки](#screenshots) и миниатюры созданы в самом плагине на тестовых данных.
 
-В Landscape положение солнца зависит от местного времени компьютера. С 06:00 до 18:00 солнце проходит по дуге слева направо, достигая верхней точки в полдень. Ночью видны месяц и звёзды. Это условный суточный цикл без геолокации. Освещение обновляется каждую минуту, даже если получение котировок приостановлено. Изменение цены влияет на цвет маяка и погоду.
+### Небо в Landscape
+
+Выберите Landscape, снова откройте меню на панели и нажмите **Выбрать город**. Введите название кириллицей или латиницей. Сверьте страну и регион, затем нажмите на строку или используйте ↑, ↓ и Enter. Esc закрывает поиск без изменений. Для возврата к прежнему циклу откройте **Город** и сбросьте выбор.
+
+Плагин рассчитывает положение Солнца и Луны, фазу Луны и наклон освещённой части диска для выбранного города. Высота Солнца определяет освещение и сумерки, включая полярный день и ночь. Восток слева, запад справа. Рельеф и масштаб условные. Без города солнце проходит по дуге с 06:00 до 18:00 по часам компьютера. Небо обновляется раз в минуту при видимой сцене, даже если котировки приостановлены.
+
+Поиск и расчёты работают без сети. Выбранный город и его координаты сохраняются в `~/.config/omarchy/coinpaper-live.json`. Автоматического определения местоположения нет. Если вашего города нет в списке, выберите ближайший крупный город.
 
 ### Установка и управление
 
@@ -104,7 +110,9 @@ Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, 
 
 For a local development checkout, run `./install.sh` instead of the Git installation command. The installer backs up the bar configuration and enables the plugin. If copying, discovery or activation fails, you can rerun the installer. Existing installations are preserved. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
 
-In Landscape, a green, red or white mountain beacon marks the last price for a positive, negative or flat 24-hour change. The sun follows the computer’s local clock from 06:00 to 18:00, with a crescent moon and stars at night. This stylized cycle needs no location data and continues while price refresh is paused.
+In Landscape, a green, red or white mountain beacon marks the last price for a positive, negative or flat 24-hour change. Select Landscape, reopen the bar menu and click **Choose a city**. Search by name in Latin or Cyrillic, check the region and country, then click a result or use ↑, ↓ and Enter. Esc cancels. Open **City** to clear the selection.
+
+The sky uses the selected city's solar and lunar positions, lunar phase and tilt, including daytime moons and polar seasons. East is on the left. Terrain and scale are stylized. Without a city, the sun follows the computer clock from 06:00 to 18:00. The visible sky updates every minute even when quotes are paused. Search and calculations are offline. The city and coordinates stay in `~/.config/omarchy/coinpaper-live.json`. There is no automatic location lookup. For smaller towns, choose a nearby city.
 
 With refresh enabled and the theme active, the service fetches public candles from Coinbase Exchange via HTTPS when you choose a pair and once per minute for that pair only. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
 
@@ -127,3 +135,5 @@ omarchy plugin remove org.dusec.coinpaper
 Removal leaves the settings in `~/.config/omarchy/coinpaper-live.json`, the quote cache in `~/.local/state/coinpaper-live/` and the installed theme in `~/.config/omarchy/themes/coinpaper-live/`.
 
 [MIT](LICENSE) · dusec
+
+City data adapted from [GeoNames](https://www.geonames.org/) (CC BY 4.0). Astronomy by SunCalc (BSD). [Sources, changes and licenses](data/NOTICE.md).

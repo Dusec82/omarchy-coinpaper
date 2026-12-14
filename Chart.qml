@@ -9,6 +9,7 @@ Item {
     required property string mode
     property var quote
     property real now
+    property var city: null
     property string staleText
     property bool economy: false
     property bool motion

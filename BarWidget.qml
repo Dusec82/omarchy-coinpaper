@@ -91,6 +91,13 @@ BarWidget {
             onClicked: option.clicked()
         }
     }
+    CityPicker {
+        id: cities
+        anchorItem: button
+        bar: root.bar
+        live: root.live
+        translations: strings
+    }
     PopupCard {
         id: card
         anchorItem: button
@@ -227,6 +234,36 @@ BarWidget {
                     }
                 }
                 Rectangle { width: menu.width; height: 1; color: Qt.alpha(root.ink,.12) }
+                Rectangle {
+                    visible: !!root.live && root.live.mode === "Landscape"
+                    width: menu.width
+                    height: Style.space(36)
+                    radius: Style.space(6)
+                    color: Qt.alpha(root.highlight, cityHit.containsMouse ? .24 : .11)
+                    Caption {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Style.space(9)
+                        width: parent.width - Style.space(36)
+                        color: root.highlight
+                        text: root.live && root.live.city
+                            ? strings.t("city") + " · " + root.live.city.name + ", " + root.live.city.country
+                            : strings.t("selectCity")
+                    }
+                    Caption {
+                        anchors { right: parent.right; rightMargin: Style.space(10); verticalCenter: parent.verticalCenter }
+                        text: "›"
+                    }
+                    MouseArea {
+                        id: cityHit
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.close()
+                            Qt.callLater(cities.showPicker)
+                        }
+                    }
+                }
                 Caption {
                     width: menu.width
                     leftPadding: Style.space(8)

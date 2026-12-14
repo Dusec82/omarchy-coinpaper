@@ -14,7 +14,9 @@ Stage {
     onInputRowsChanged: quote = Market.read(inputRows,Date.now()/1000,symbol,catalog[symbol].decimals)
     readonly property string formatted: quote ? Market.money(quote.price,quote) : ""
     readonly property string sceneSymbol: front.item && front.item.quote ? front.item.quote.symbol : ""
-    readonly property var clock: Sky.position(now, width/height)
+    readonly property var clock: Sky.position(now, width/height, city)
+    readonly property real moonFraction: clock.moon ? clock.moon.fraction : -1
+    readonly property real moonVisible: clock.moon ? clock.moon.visible : 0
     readonly property real sunX: clock.x
     readonly property real sunY: clock.y
     readonly property real sunlight: clock.visible

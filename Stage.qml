@@ -5,6 +5,7 @@ Item {
     id: stage
     property var quote: null
     property string mode: "Aurora"
+    property var city: null
     property bool motion: true
     property bool suspended: false
     property bool economy: false
@@ -44,6 +45,7 @@ Item {
             id: chart
             Chart {
                 mode: slot.name
+                city: stage.city
                 quote: slot.snapshot
                 now: stage.sceneTime
                 motion: stage.animate
