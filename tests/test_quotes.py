@@ -115,3 +115,41 @@ class FeedTest(unittest.TestCase):
                 self.assertEqual(json.loads(target.read_text()), fresh)
             target.write_text(json.dumps(valid))
             self.assertEqual(quotes.publish(target, dict(fresh, end=self.now-1)), valid)
+
+    def test_failover_and_recovery(self):
+        kraken = {"error": [], "result": {"XXBTZUSD": [
+            [t, "2", "5", "1", "3", "2.5", "9", 10] for t, *_ in self.rows]}}
+        bitstamp = {"data": {"pair": "BTC/USD", "ohlc": [
+            dict(timestamp=str(t), low="1", high="5", open="2", close="4.5", volume="6")
+            for t, *_ in self.rows]}}
+        with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
+                patch.object(quotes, "active", return_value=True), \
+                patch("scripts.quotes.time.time") as clock, \
+                patch("scripts.quotes.request_json") as fetch, \
+                patch("sys.stdout", new_callable=io.StringIO) as out:
+            target = quotes.CACHE / "btc.json"
+            for tick, (responses, name, close, volume) in enumerate([
+                ([TimeoutError(), kraken], "Kraken", 3, 9),
+                ([self.rows[:-1], {"error": ["busy"]}, bitstamp], "Bitstamp", 4.5, 6),
+                ([self.rows], "Coinbase", 4, 8),
+            ]):
+                clock.return_value = self.now + tick * 60
+                fetch.reset_mock()
+                fetch.side_effect = responses
+                quotes.main()
+                self.assertEqual(fetch.call_count, len(responses))
+                data = json.loads(target.read_text())
+                self.assertEqual(data, json.loads(out.getvalue().splitlines()[-1]))
+                self.assertEqual(data["exchange"], name)
+                self.assertEqual(data["bars"], [[r[0], 1, 5, 2, close, volume] for r in self.rows])
+            original = target.read_bytes()
+            fetch.side_effect = [OSError(), kraken["result"], {"data": {"pair": "ETH/USD"}}]
+            with self.assertRaises(ValueError):
+                quotes.main()
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_theme_change_stops_retries(self):
+        with patch.object(quotes, "active", side_effect=[True, False]), \
+                patch.object(quotes, "request_json", side_effect=TimeoutError()) as fetch:
+            quotes.main()
+            self.assertEqual(fetch.call_count, 1)

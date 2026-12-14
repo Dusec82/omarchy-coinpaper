@@ -1,6 +1,6 @@
 .pragma library
 
-// Coinbase Exchange: bucket start, low, high, open, close, base asset volume.
+// Normalized candles: bucket start, low, high, open, close, base asset volume.
 // The first price is the oldest open. Only the last candle can be partial.
 function assets(raw) {
     const registry = JSON.parse(raw)
@@ -19,8 +19,10 @@ function read(raw, now, symbol = "BTC", decimals = 0) {
     if (!data || !Number.isInteger(data.end) || data.end > now + 60
         || !Array.isArray(data.bars) || data.bars.length !== 288) return null
     // Only the original BTC cache predates the symbol field.
-    const source = data.symbol === undefined ? "BTC" : data.symbol
-    if (source !== symbol) return null
+    if ((data.symbol === undefined ? "BTC" : data.symbol) !== symbol) return null
+    // Older snapshots were exclusively from Coinbase.
+    const exchange = data.exchange === undefined ? "Coinbase" : data.exchange
+    if (!["Coinbase", "Kraken", "Bitstamp"].includes(exchange)) return null
     const bars = data.bars, rows = [], candles = []
     for (let i = 0; i < bars.length; ++i) {
         const b = bars[i]
@@ -58,7 +60,7 @@ function read(raw, now, symbol = "BTC", decimals = 0) {
     const range = Math.max(high - low, 0.001 * price)
     const points = rows.map(p => [(p[0] - rows[0][0]) / span,
                                    0.5 + ((high + low) / 2 - p[1]) / range])
-    return {symbol, decimals, candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
+    return {symbol, exchange, decimals, candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
             highAt: rows[hi][0], lowAt: rows[lo][0],
             change: (price / rows[0][1] - 1) * 100}
 }

@@ -81,7 +81,9 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 ### Данные
 
-Пока активна тема и разрешены обновления, сервис запрашивает свечи **только выбранной пары** при её выборе и затем раз в минуту. Один публичный HTTPS-запрос к Coinbase Exchange (`api.exchange.coinbase.com/products/{symbol}-USD/candles`) обслуживает все мониторы. Смена оформления не вызывает сетевых запросов. Ключи API не нужны.
+Пока активна тема и разрешены обновления, сервис запрашивает свечи **только выбранной пары** при её выборе и затем раз в минуту. Сначала сервис запрашивает Coinbase Exchange. При ошибке или непригодных данных он пробует Kraken, затем Bitstamp. Каждое обновление начинается с Coinbase. При успешном ответе основной биржи для всех экранов достаточно одного HTTPS-запроса. Смена оформления не вызывает сетевых запросов. Ключи API не нужны.
+
+Внизу по центру обоев указана биржа, откуда получены показанные данные. При смене источника обновляется весь график, включая объёмы и экстремумы. Цены на разных биржах могут немного отличаться. Если все три недоступны, остаётся последняя успешная выборка с её подписью. Старые файлы без указания биржи относятся к Coinbase.
 
 Снимки хранятся отдельно в `~/.local/state/coinpaper-live/` в файлах `btc.json`, `eth.json` и `sol.json`. Совместимость с кэшем BTC версии 0.2 сохранена. При смене валюты плагин сразу показывает её кэш. Запоздалый ответ сервера не перезаписывает более свежие данные той же пары. Если снимка ещё нет, до завершения запроса прежний график сохраняет свою исходную подпись. Когда связи нет или обновления выключены, для пары без кэша используется статичный фон. Через 15 минут появляется отметка об устаревших данных.
 
@@ -118,7 +120,7 @@ The sky uses the selected city's solar and lunar positions, lunar phase and tilt
 
 Selecting a city also enables seasons. Snow retreats up the slopes, forests change colour and mist varies with the time of year. Moonlight brightens winter snow. These gradual changes use hemisphere, latitude and local climate class. This is a seasonal illustration without live weather data. Clearing the city restores the original palette.
 
-With refresh enabled and the theme active, the service fetches public candles from Coinbase Exchange via HTTPS when you choose a pair and once per minute for that pair only. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
+With refresh enabled and the theme active, the service fetches public candles via HTTPS when you choose a pair and once per minute for that pair only. Each update tries Coinbase first, then Kraken and Bitstamp in order if needed. The subtle label at the bottom centre identifies the exchange behind the displayed snapshot. A switch replaces all 288 candles together. If every request fails, the cached snapshot keeps its original label. Older caches came from Coinbase. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
 
 The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
 

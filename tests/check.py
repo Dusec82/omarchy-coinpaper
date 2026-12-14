@@ -71,6 +71,18 @@ root.setProperty("inputRows",fixture(8))
 assert root.property("valid")
 w.show()
 QTest.qWait(350)
+exchange_label = root.findChild(QObject, "exchangeLabel")
+assert exchange_label and exchange_label.property("text") == "Coinbase"
+root.setProperty("motion", True)
+for exchange in ("Kraken", "Bitstamp", "Coinbase"):
+    data = json.loads(fixture(8))
+    data["exchange"] = exchange
+    root.setProperty("inputRows", json.dumps(data))
+    assert root.property("changing")
+    assert wait_until(lambda: not root.property("changing"))
+    assert exchange_label.property("text") == exchange
+    grab("source-"+exchange)
+root.setProperty("motion", False)
 modes=["Aurora","Landscape","Zen","Terminal","Blueprint"]
 for direction,trend in [("",8),("-down",-10)]:
     root.setProperty("inputRows",fixture(trend))
@@ -78,6 +90,7 @@ for direction,trend in [("",8),("-down",-10)]:
         root.setProperty("mode",mode)
         assert root.property('displayed') == mode
         grab(mode+direction)
+        assert exchange_label.property("text") == "Coinbase"
         if mode == "Aurora":
             for text, color in [("HIGH", "#67f6ae"), ("LOW", "#ff6879")]:
                 marker = root.findChild(QObject, text.lower()+"Marker")
@@ -144,6 +157,8 @@ root.setProperty("now",datetime(2024,1,25,21,tzinfo=timezone.utc).timestamp()*10
 grab("winter-moon")
 root.setProperty("city", None)
 clock(12)
+# Finish the winter-to-classic terrain repaint before timing a price slide.
+QTest.qWait(350)
 root.setProperty("motion",True)
 root.setProperty("inputRows",fixture(-10))
 # Wait for the first changing frame instead of assuming a fixed GPU latency.

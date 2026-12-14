@@ -1,5 +1,6 @@
-"""One bounded public USD candle request. No credentials or user data."""
+"""Fetch one complete USD history from the first available exchange. No credentials or user data."""
 import fcntl
+from http.client import HTTPException
 import json
 import math
 import os
@@ -11,6 +12,8 @@ import time
 import urllib.request
 
 ASSETS = json.loads((Path(__file__).resolve().parents[1] / "assets.json").read_text())
+EXCHANGES = ("Coinbase", "Kraken", "Bitstamp")
+KRAKEN_PAIRS = {"BTC": ("XBTUSD", "XXBTZUSD"), "ETH": ("ETHUSD", "XETHZUSD"), "SOL": ("SOLUSD", "SOLUSD")}
 URL = "https://api.exchange.coinbase.com/products/{symbol}-USD/candles?granularity=300"
 STATE = Path.home() / ".local/state"
 THEME = STATE / "omarchy/current/theme.name"
@@ -49,6 +52,8 @@ def read_cache(target, symbol):
         data = json.loads(target.read_bytes())
         if not isinstance(data, dict) or data.get("symbol", "BTC") != symbol:
             return None
+        if data.get("exchange", "Coinbase") not in EXCHANGES:
+            return None
         end = data["end"]
         if type(end) is not int or end > time.time() + 60:
             return None
@@ -82,23 +87,63 @@ def publish(target, data):
         return data
 
 
+def request_json(url, timeout=5):
+    request = urllib.request.Request(url, headers={"User-Agent": "Coinpaper-Live/0.6.1"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        payload = response.read(262145)
+    if len(payload) > 262144:
+        raise ValueError("oversized response")
+    return json.loads(payload)
+
+
+def decimal(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:[.][0-9]+)?", value):
+        raise ValueError("invalid decimal")
+    return float(value)
+
+
+def candles(exchange, symbol, now):
+    if exchange == "Coinbase":
+        # Explicit bounds avoid cached responses missing the current candle.
+        return request_json(URL.format(symbol=symbol) + f"&start={now - 86700}&end={now}")
+    if exchange == "Kraken":
+        pair, key = KRAKEN_PAIRS[symbol]
+        data = request_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=5")
+        if data["error"]:
+            raise ValueError("Kraken returned an error")
+        rows = data["result"][key]
+        if not isinstance(rows, list) or not 288 <= len(rows) <= 721:
+            raise ValueError("invalid Kraken history")
+        return [[stamp, decimal(low), decimal(high), decimal(opening), decimal(close), decimal(volume)]
+                for stamp, opening, high, low, close, _, volume, _ in rows[-288:]]
+    if exchange == "Bitstamp":
+        pair = symbol.lower() + "usd"
+        data = request_json(f"https://www.bitstamp.net/api/v2/ohlc/{pair}/?step=300&limit=288", timeout=8)["data"]
+        if data["pair"] != symbol + "/USD":
+            raise ValueError("unexpected Bitstamp pair")
+        return [[int(row["timestamp"]), *(decimal(row[k]) for k in ("low","high","open","close","volume"))]
+                for row in data["ohlc"]]
+    raise ValueError("unknown exchange")
+
+
 def main(symbol="BTC"):
     if not re.fullmatch(r"[A-Z0-9]{2,10}", symbol) or symbol not in ASSETS:
         raise ValueError("unsupported symbol")
     target = CACHE / (symbol.lower() + ".json")
-    if not active():
-        return
-    # Bound the window explicitly. The unbounded endpoint can serve a
-    # five-minute-old cached response without the in-progress candle.
-    now = int(time.time())
-    url = URL.format(symbol=symbol) + f"&start={now - 86700}&end={now}"
-    request = urllib.request.Request(url, headers={"User-Agent": "Coinpaper-Live/0.3"})
-    with urllib.request.urlopen(request, timeout=10) as response:
-        payload = response.read(262145)
-    if len(payload) > 262144:
-        raise ValueError("oversized response")
-    data = snapshot(json.loads(payload), now)
-    data["symbol"] = symbol
+    # Never splice candles from different venues. Keep the last good cache
+    # untouched until one venue supplies the entire validated window.
+    for exchange in EXCHANGES:
+        if not active():
+            return
+        now = int(time.time())
+        try:
+            data = snapshot(candles(exchange, symbol, now), now)
+        except (OSError, HTTPException, ValueError, KeyError, TypeError, OverflowError, RecursionError):
+            continue
+        data.update(symbol=symbol, exchange=exchange)
+        break
+    else:
+        raise ValueError("all exchanges unavailable")
     if not active():
         return
     data = publish(target, data)

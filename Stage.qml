@@ -56,6 +56,21 @@ Item {
     }
     Slot { id: first }
     Slot { id: second }
+    Text {
+        objectName: "exchangeLabel"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.round(stage.height*.021)
+        z: 2
+        text: stage.front.snapshot ? stage.front.snapshot.exchange : ""
+        textFormat: Text.PlainText
+        font.family: "Adwaita Sans"
+        readonly property int labelSize: Math.max(10, Math.round(Math.min(stage.width,stage.height)*.012))
+        font.pixelSize: labelSize
+        font.letterSpacing: labelSize*.1
+        color: stage.displayed === "Zen" ? "#eadaba" : "#dae6ed"
+        opacity: .31
+    }
     NumberAnimation {
         id: fade
         property: "opacity"
@@ -75,7 +90,8 @@ Item {
     }
     function syncScene() {
         if (!ready || suspended || changing || !quote) return
-        if (displayed === mode && displayedSymbol === quote.symbol) {
+        if (displayed === mode && displayedSymbol === quote.symbol
+                && front.snapshot.exchange === quote.exchange) {
             front.snapshot = quote
             return
         }
