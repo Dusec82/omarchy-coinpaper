@@ -16,6 +16,8 @@ omarchy plugin add https://github.com/Dusec82/omarchy-coinpaper.git --enable
 
 Choose a bar section if prompted. Click the asset symbol on the bar, pick a scene and select **Apply Coinpaper Live theme**. This changes your system palette and wallpaper. The price updater runs inside the plugin. No API key, account or separate service is required.
 
+**Already installed?** Use `omarchy plugin update org.dusec.coinpaper` for a Git installation. If the add command reports a shell timeout after cloning, wait for the shell to respond and run `omarchy plugin list --json`. If Coinpaper is listed but disabled, run `omarchy plugin enable org.dusec.coinpaper`. If it is already enabled, no further action is needed.
+
 ## Screenshots
 
 [![Two displays at the same instant, BTC in Aurora and ETH in a moonlit Landscape](multi-monitor.png)](multi-monitor.png)
@@ -81,6 +83,8 @@ Run `omarchy plugin update org.dusec.coinpaper` to update. Before removal, switc
 1. Выполните команду из раздела [Install](#install). Если Omarchy предложит выбрать место на панели, укажите нужную секцию.
 2. Нажмите на символ актива на панели. Выберите BTC, ETH или SOL и оформление.
 3. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует тему и изменит системную палитру и фон. Существующую копию темы он сохранит. Обновление цен встроено в плагин. Ключи API и отдельные службы не нужны.
+
+Если команда установки скопировала файлы, но оболочка не успела ответить, дождитесь её запуска и выполните `omarchy plugin list --json`. Если Coinpaper есть в списке, но выключен, выполните `omarchy plugin enable org.dusec.coinpaper`. Если он уже включён, повторять установку не нужно.
 
 ### Управление
 
