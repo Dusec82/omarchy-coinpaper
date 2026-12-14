@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "Landscape.js" as Scenery
+import "Seasons.js" as Seasons
 import "Sky.js" as Sky
 
 Item {
@@ -14,7 +15,9 @@ Item {
     // in the scenery. The price, ridge and beacon retain full precision.
     readonly property real weather: Math.round(chart.trend*10)/10
     readonly property var clock: Sky.position(chart.now,width/Math.max(1,height),chart.city)
-    readonly property var light: Scenery.lighting(clock,weather)
+    readonly property int localDay: Seasons.localDay(chart.now,chart.city)
+    readonly property var season: Seasons.season(localDay,chart.city)
+    readonly property var light: Scenery.lighting(clock,weather,season)
     readonly property real targetY: {
         const q=chart.quote
         return q ? chart.plotTop+chart.depth*q.points[q.points.length-1][1] : 0
@@ -26,7 +29,8 @@ Item {
         return start+(targetY-start)*chart.t
     }
     // The positions of the sun and the valley never invalidate the forest.
-    readonly property string tintKey: [weather,clock.light,clock.day,clock.moonlight || 0].join("/")
+    readonly property string tintKey: [weather,clock.light,clock.day,clock.moonlight || 0,
+        localDay,chart.city?.climate,chart.city?.lat].join("/")
     readonly property string skyKey: [tintKey,clock.moon ? [clock.x,clock.y,clock.moon.x,clock.moon.y,clock.moon.fraction] : clock.light ? clock.x : 0,Math.round(targetY/8)].join("/")
     function requestPaint() { ridge.requestPaint() }
 
@@ -58,7 +62,7 @@ Item {
         height: Math.ceil(scene.height*.91)-y
         cacheKey: scene.tintKey
         onPaint: if (scene.chart.quote && width && height)
-            Scenery.market(context2d(),scene.chart,scene.chart.samples(),scene.light)
+            Scenery.market(context2d(),scene.chart,scene.chart.samples(),scene.light,scene.terrain)
     }
     Layer {
         objectName: "landscapeForest"

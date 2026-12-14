@@ -1,4 +1,4 @@
-"""Local prefix search. The QML picker launches this only after typing stops."""
+"""Offline city search and climate lookup for existing selections."""
 import json
 import sqlite3
 import sys
@@ -22,7 +22,7 @@ def search(text):
     with closing(sqlite3.connect(DATABASE.as_uri() + '?mode=ro', uri=True)) as db:
         db.row_factory = sqlite3.Row
         rows = db.execute("""
-            SELECT id, name, country, region, lat, lon, timezone
+            SELECT id, name, country, region, lat, lon, timezone, climate
             FROM names JOIN cities ON city=id
             WHERE key >= ? AND key < ?
             GROUP BY id
@@ -32,4 +32,9 @@ def search(text):
 
 
 if __name__ == '__main__':
-    print(json.dumps(search(sys.argv[1])))
+    if len(sys.argv) == 3 and sys.argv[1] == '--climate':
+        with closing(sqlite3.connect(DATABASE.as_uri() + '?mode=ro', uri=True)) as db:
+            row = db.execute('SELECT climate FROM cities WHERE id=?', (int(sys.argv[2]),)).fetchone()
+            print(row[0] if row and row[0] else '')
+    else:
+        print(json.dumps(search(sys.argv[1])))

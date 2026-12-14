@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import json
 import random
 import sys
@@ -136,6 +136,12 @@ sky(51.5, 0, "2024-04-08T18:00Z")
 assert root.property("moonFraction") < .01
 sky(51.5, 0, "2024-03-25T12:00Z")
 assert root.property("moonVisible") == 0 and root.property("sunlight") == 1
+for month in (1, 5, 7, 10):
+    root.setProperty("city", {"lat":55.75,"lon":37.62,"climate":"Dfb"})
+    root.setProperty("now",datetime(2024,month,12,9,tzinfo=timezone.utc).timestamp()*1000)
+    grab("moscow-"+str(month))
+root.setProperty("now",datetime(2024,1,25,21,tzinfo=timezone.utc).timestamp()*1000)
+grab("winter-moon")
 root.setProperty("city", None)
 clock(12)
 root.setProperty("motion",True)

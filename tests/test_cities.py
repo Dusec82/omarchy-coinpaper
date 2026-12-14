@@ -17,6 +17,11 @@ class CitySearchTests(unittest.TestCase):
         self.assertEqual(search('sao paulo')[0], search('São Paulo')[0])
         self.assertEqual(search('Тромсе')[0]['name'], 'Tromsø')
 
+    def test_climate(self):
+        for name, code in [('Москва', 'Dfb'), ('London', 'Cfb'), ('Sydney', 'Cfa'),
+                           ('Tromsø', 'Dfc'), ('Dubai', 'BWh'), ('Singapore', 'Af')]:
+            self.assertEqual(search(name)[0]['climate'], code)
+
     def test_literal_and_bounded(self):
         for term in (' ', '%', '_', "' OR 1=1 --"):
             self.assertEqual(search(term), [])

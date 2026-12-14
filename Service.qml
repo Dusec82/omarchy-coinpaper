@@ -54,8 +54,23 @@ FeedState {
             if (profiles.indexOf(cfg.powerProfile) >= 0) powerProfile = cfg.powerProfile
             pauseCovered = cfg.pauseCovered !== false
         } catch (_) {}
+        // Resolve a pre-0.6 selection once, without rewriting the user's settings.
+        if (city && city.climate === undefined && Number.isSafeInteger(city.id)) {
+            migration.place = city
+            migration.command = ["python3", scripts + "cities.py", "--climate", String(city.id)]
+            migration.running = true
+        }
         initialized = true
         resetFeed()
+    }
+    Process {
+        id: migration
+        property var place
+        stdout: StdioCollector { id: climateCode; waitForEnd: true }
+        onExited: code => {
+            if (code === 0 && service.city === place)
+                service.city = Object.assign({}, place, { climate: climateCode.text.trim() })
+        }
     }
     function save() {
         prefs.setText(JSON.stringify({mode, city, symbol, animate, refresh, powerProfile, pauseCovered}) + "\n")

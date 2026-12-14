@@ -50,6 +50,8 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 Плагин рассчитывает положение Солнца и Луны, фазу Луны и наклон освещённой части диска для выбранного города. Высота Солнца определяет освещение и сумерки, включая полярный день и ночь. Восток слева, запад справа. Рельеф и масштаб условные. Без города солнце проходит по дуге с 06:00 до 18:00 по часам компьютера. Небо обновляется раз в минуту при видимой сцене, даже если котировки приостановлены.
 
+При выборе города включается смена сезонов. Высота снежного покрова, оттенки склонов и хвойного леса, густота дымки постепенно меняются в течение года. Лунный свет подсвечивает снег. Плагин учитывает полушарие, широту и климатический класс города. Это художественная модель сезонных изменений без прогноза погоды. Без города остаётся исходная палитра.
+
 Поиск и расчёты работают без сети. Выбранный город и его координаты сохраняются в `~/.config/omarchy/coinpaper-live.json`. Автоматического определения местоположения нет. Если вашего города нет в списке, выберите ближайший крупный город.
 
 ### Установка и управление
@@ -114,6 +116,8 @@ In Landscape, a green, red or white mountain beacon marks the last price for a p
 
 The sky uses the selected city's solar and lunar positions, lunar phase and tilt, including daytime moons and polar seasons. East is on the left. Terrain and scale are stylized. Without a city, the sun follows the computer clock from 06:00 to 18:00. The visible sky updates every minute even when quotes are paused. Search and calculations are offline. The city and coordinates stay in `~/.config/omarchy/coinpaper-live.json`. There is no automatic location lookup. For smaller towns, choose a nearby city.
 
+Selecting a city also enables seasons. Snow retreats up the slopes, forests change colour and mist varies with the time of year. Moonlight brightens winter snow. These gradual changes use hemisphere, latitude and local climate class. This is a seasonal illustration without live weather data. Clearing the city restores the original palette.
+
 With refresh enabled and the theme active, the service fetches public candles from Coinbase Exchange via HTTPS when you choose a pair and once per minute for that pair only. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
 
 The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
@@ -136,4 +140,4 @@ Removal leaves the settings in `~/.config/omarchy/coinpaper-live.json`, the quot
 
 [MIT](LICENSE) · dusec
 
-City data adapted from [GeoNames](https://www.geonames.org/) (CC BY 4.0). Astronomy by SunCalc (BSD). [Sources, changes and licenses](data/NOTICE.md).
+City data adapted from [GeoNames](https://www.geonames.org/) (CC BY 4.0). Climate classes adapted from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) (CC BY 4.0). Astronomy by SunCalc (BSD). [Sources, changes and licenses](data/NOTICE.md).

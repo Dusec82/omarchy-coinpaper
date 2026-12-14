@@ -1,5 +1,6 @@
 import QtQuick
 import ".."
+import "../Seasons.js" as Seasons
 import "../Market.js" as Market
 import "../Draft.js" as Draft
 import "../Coverage.js" as Coverage
@@ -47,7 +48,28 @@ FeedState {
         monitor.lastIpcObject.specialWorkspace={name:"special:scratch"}
         check(Coverage.covered(screen,monitor,[full]), "visible special workspace")
     }
+    function checkSeasons() {
+        const jan=Date.UTC(2024,0,20)/86400000
+        const july=jan+182
+        function sample(day,lat,climate) {
+            return Seasons.season(day,{lat,climate})
+        }
+        check(Seasons.season(jan,null)===null,"no city uses classic palette")
+        check(sample(jan,55,"Dfb").frost>.95,"snowy winter")
+        check(sample(july,55,"Dfb").grass>.95,"green summer")
+        check(sample(jan,51,"Cfb").frost<.15,"mild winter")
+        check(sample(jan,-34,"Cfa").grass>sample(july,-34,"Cfa").grass,"southern summer")
+        check(sample(jan,69,"Dfc").frost>sample(july,69,"Dfc").frost,"subarctic")
+        for (let d=jan;d<jan+366;d++) {
+            check(sample(d,25,"BWh").frost===0,"hot desert")
+            check(sample(d,1,"Af").grass>.8,"evergreen tropics")
+            const a=sample(d,55,"Dfb"), b=sample(d+1,55,"Dfb")
+            for (const key of Object.keys(a))
+                check(Math.abs(a[key]-b[key])<.06,"smooth daily transition "+key)
+        }
+    }
     function run(): bool {
+        checkSeasons()
         checkCoverage()
         check(powerProfile==="auto" && !economy, "automatic AC")
         batteryPower = true

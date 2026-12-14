@@ -1,4 +1,5 @@
 .pragma library
+.import "Seasons.js" as Seasons
 .import "Sky.js" as Sky
 .import "Colors.js" as Colors
 
@@ -77,7 +78,11 @@ function pine(c,x,y,h,n) {
 }
 // Keep the expensive terrain samples for the lifetime of one screen size.
 function terrain(w,h,u,sx,depth) {
-    const distant=[], forest=[]
+    const distant=[], forest=[], snowline=[]
+    for (let x=0;x<w;x+=Math.max(3,Math.floor(u/160))) {
+        const t=x/u
+        snowline.push([x,h*(.086*(noise(15*t)-.5)+.043*(noise(57*t)-.5)+.019*hash(x))])
+    }
     for (let j=0;j<3;j++) {
         const samples=[]
         for (let x=0;x<w;x+=2)
@@ -94,10 +99,14 @@ function terrain(w,h,u,sx,depth) {
         }
         forest.push(samples)
     }
-    return {distant,forest}
+    return {distant,forest,snowline}
 }
-function lighting(clock,change) {
-    return {clock, colors: Sky.palette(clock,palette(change),change),
+function lighting(clock,change,season) {
+    const colors=Seasons.tint(Sky.palette(clock,palette(change),change),season,clock)
+    const snow=season ? season.frost : 0
+    const silver=Colors.mix("#3c5774","#acc9e7",clock.moonlight || 0)
+    const powder=Colors.mix(silver,Colors.mix("#ffddbc","#eef7ff",clock.day),clock.light)
+    return {clock,colors,season,snow,powder,
             storm: Math.min(1,Math.max(0,(-change-3.5)/3))}
 }
 function background(c,v,terrain,light,sy) {
@@ -117,7 +126,7 @@ function background(c,v,terrain,light,sy) {
         },g)
     }
 }
-function market(c,v,pts,light) {
+function market(c,v,pts,light,terrain) {
     const {clock,colors}=light
     const [,,,fog,sun,far,rock,ink]=colors
     const w=v.width,h=v.height,u=v.u
@@ -140,6 +149,23 @@ function market(c,v,pts,light) {
     // The ridge has a transparent canvas of its own. Its alpha can mask
     // the facets directly without a complex clip path on every polygon.
     c.globalCompositeOperation="source-atop"
+    if (light.snow>.001) {
+        // A broken snowline covers high ground first. The alpha mask keeps
+        // the snow below the moving price contour even during interpolation.
+        const level=h*(.34+.31*light.snow)
+        const snow=c.createLinearGradient(0,h*.32,0,level+h*.044)
+        snow.addColorStop(0,Qt.alpha(light.powder,.91*Sky.smooth(0,.35,light.snow)))
+        snow.addColorStop(.79,Qt.alpha(light.powder,.53*light.snow))
+        snow.addColorStop(1,Qt.alpha(light.powder,0))
+        c.beginPath()
+        c.moveTo(0,0)
+        for (const point of terrain.snowline) c.lineTo(point[0],level+point[1])
+        c.lineTo(w,level)
+        c.lineTo(w,0)
+        c.closePath()
+        c.fillStyle=snow
+        c.fill()
+    }
     const face=Colors.mix("#96bce2","#f7eacd",clock.day)
     for (let i=1;i<pts.length;i++) {
         const a=pts[i-1],b=pts[i],lit=b.y>a.y
@@ -180,12 +206,20 @@ function foreground(c,v,terrain,light) {
     // A veil of mist separates the tree lines from the market ridge.
     const mist=c.createLinearGradient(0,h*.57,0,h*.9)
     mist.addColorStop(0,Qt.alpha(fog,0))
-    mist.addColorStop(.67,Qt.alpha(fog,.69))
+    const s=light.season
+    mist.addColorStop(.67,Qt.alpha(fog,s ? .69+.09*s.autumn+.065*s.frost-.14*s.grass : .69))
     mist.addColorStop(1,rock)
     c.fillStyle=mist
     c.fillRect(0,h*.57,w,h*.43)
     for (let j=0;j<4;j++) {
-        const color=Colors.mix(Colors.mix(rock,"#37706e",clock.day*.8),ink,.19+j*.27)
+        let trees=Colors.mix(rock,"#37706e",clock.day*.8)
+        if (s) {
+            trees=Colors.mix(trees,"#307043",s.grass*clock.day*.72)
+            trees=Colors.mix(trees,"#a15427",s.autumn*clock.light*.87)
+            trees=Colors.mix(trees,"#997342",s.dry*clock.light*.82)
+            trees=Colors.mix(trees,light.powder,s.frost*.4)
+        }
+        const color=Colors.mix(trees,ink,.19+j*.27)
         const hill=x=>terrain.forest[j][Math.floor(x/2)]
         band(c,w,h,hill,color)
         c.beginPath()
