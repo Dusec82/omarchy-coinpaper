@@ -8,6 +8,11 @@ Item {
     id: view
     property var quote: null
     property bool motion: true
+    property bool economy: false
+    readonly property int ambientInterval: economy ? 320 : 96
+    property double transitionStart: 0
+    property real startTone: 0
+    property real targetTone: 0
     property double now: Date.now()
     property string staleText: "STALE DATA"
     readonly property bool stale: !!current && now - current.end*1000 >= 900000
@@ -56,60 +61,60 @@ Item {
         const old = current
         const next = quote
         const path = motion ? Market.tween(old, next) : null
-        move.stop()
-        shift.stop()
         previous = old
         pairs = path
         progress = path ? 0 : 1
         current = next
-        const target = Math.min(1,Math.max(-1,next.change / .55))
+        targetTone = Math.min(1,Math.max(-1,next.change / .55))
+        startTone = tone
+        transitionStart = Date.now()
+        wave = 1
         if (path) {
-            move.start()
-            if (Math.abs(tone-target) > .0001) {
-                shift.to = target
-                shift.start()
-            }
             // The outgoing extreme leaving the sliding window is not a record.
             const high = next.high > old.high && next.points[next.hi][0] >= 1-(next.end-old.end)/next.span
             const low = next.low < old.low && next.points[next.lo][0] >= 1-(next.end-old.end)/next.span
             if (high || low) {
                 const p = next.points[high ? next.hi : next.lo]
                 waveCenter = Qt.point(p[0],p[1])
-                ripple.restart()
+                wave = 0
             }
         } else {
-            tone = target
+            tone = targetTone
         }
     }
     onQuoteChanged: accept()
     Component.onCompleted: { started = true; accept() }
-    onMotionChanged: if (!motion && started) {
-        move.complete()
-        ripple.complete()
-        shift.complete()
+    function ease(ms, duration) {
+        return ms >= duration ? 1 : 1 - Math.pow(1-ms/duration,3)
     }
+    function advance(ms) {
+        if (pairs) {
+            progress = ease(ms,1550)
+            if (progress === 1) pairs = null
+        }
+        if (wave < 1) wave = ease(ms,2700)
+        if (tone !== targetTone)
+            tone = ms >= 4400 ? targetTone : startTone+(targetTone-startTone)*ease(ms,4400)
+    }
+    onMotionChanged: if (!motion && started) advance(4400)
 
-    NumberAnimation {
-        id: move
-        target: view; property: "progress"; from: 0; to: 1
-        duration: 1550; easing.type: Easing.OutCubic
-        onFinished: view.pairs = null
-    }
-    NumberAnimation {
-        id: shift
-        target: view; property: "tone"
-        duration: 4400; easing.type: Easing.OutCubic
-    }
-    NumberAnimation {
-        id: ripple
-        target: view; property: "wave"; from: 0; to: 1
-        duration: 2700; easing.type: Easing.OutCubic
-    }
+    // One clock for both the ambient shader and price transitions. Integrate
+    // real elapsed time so a lower frame rate never slows the pulse or drift.
     Timer {
-        interval: 96
+        id: clock
+        property double lastTick
+        readonly property bool moving: !!view.pairs || view.wave < 1 || view.tone !== view.targetTone
+        interval: moving ? (view.economy ? 96 : 32) : view.ambientInterval
         running: view.motion && view.visible
         repeat: true
-        onTriggered: view.phase = (view.phase + .0096) % (2*Math.PI)
+        onRunningChanged: if (running) lastTick = Date.now()
+        onTriggered: {
+            const now = Date.now()
+            view.phase = (view.phase + Math.max(0,Math.min(500,now-lastTick))*.0001) % (2*Math.PI)
+            lastTick = now
+            const elapsed = now-view.transitionStart
+            if (moving) view.advance(elapsed < 0 ? 4400 : elapsed)
+        }
     }
 
     ShaderEffect {

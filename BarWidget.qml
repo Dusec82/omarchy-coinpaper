@@ -227,10 +227,55 @@ BarWidget {
                     }
                 }
                 Rectangle { width: menu.width; height: 1; color: Qt.alpha(root.ink,.12) }
+                Caption {
+                    width: menu.width
+                    leftPadding: Style.space(8)
+                    topPadding: Style.space(4)
+                    text: strings.t("power") + (root.live && root.live.powerProfile === "auto"
+                        ? " · " + strings.t(root.live.economy ? "eco" : "normal") : "")
+                    color: Qt.alpha(root.ink,.78)
+                }
+                Row {
+                    width: menu.width
+                    spacing: Style.space(4)
+                    Repeater {
+                        id: profiles
+                        model: root.live ? root.live.profiles : []
+                        Rectangle {
+                            id: profile
+                            required property string modelData
+                            readonly property bool chosen: !!root.live && root.live.powerProfile === modelData
+                            width: (menu.width-2*Style.space(4))/3
+                            height: Style.space(30)
+                            radius: Style.space(6)
+                            color: chosen ? Qt.alpha(root.highlight,.19)
+                                          : Qt.alpha(root.ink, selectPower.containsMouse ? .12 : .05)
+                            border.color: chosen ? Qt.alpha(root.highlight,.56) : "transparent"
+                            Caption {
+                                anchors.centerIn: parent
+                                text: strings.t(profile.modelData)
+                                font.bold: profile.chosen
+                                color: profile.chosen ? root.highlight : root.ink
+                            }
+                            MouseArea {
+                                id: selectPower
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: if (root.live) root.live.selectProfile(profile.modelData)
+                            }
+                        }
+                    }
+                }
                 Option {
                     title: strings.t("motion")
                     checked: !!root.live && root.live.animate
                     onClicked: if (root.live) { root.live.animate = !checked; root.live.save() }
+                }
+                Option {
+                    title: strings.t("covered")
+                    checked: !!root.live && root.live.pauseCovered
+                    onClicked: if (root.live) { root.live.pauseCovered = !checked; root.live.save() }
                 }
                 Option {
                     title: strings.t("refresh")

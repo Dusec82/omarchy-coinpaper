@@ -2,6 +2,7 @@ import QtQuick
 import ".."
 import "../Market.js" as Market
 import "../Draft.js" as Draft
+import "../Coverage.js" as Coverage
 
 FeedState {
     id: feed
@@ -24,7 +25,40 @@ FeedState {
         }
         return JSON.stringify({symbol:asset, end:start+86400, bars})
     }
+    function checkCoverage() {
+        const screen = {x:-1600, y:0, width:1600, height:900}
+        const monitor = {activeWorkspace:{id:5}, lastIpcObject:{reserved:[0,24,0,0]}}
+        function windowAt(x,width,extra={}) {
+            return {workspace:{id:5},lastIpcObject:Object.assign({
+                mapped:true, visible:true, at:[x,24], size:[width,876]},extra)}
+        }
+        const left=windowAt(-1600,800), right=windowAt(-800,800)
+        const full=windowAt(-1600,1600)
+        check(Coverage.covered(screen,monitor,[full]), "maximized below bar")
+        check(Coverage.covered(screen,monitor,[left,right]), "tiled coverage")
+        check(!Coverage.covered(screen,monitor,[left,left]), "overlap is not coverage")
+        check(!Coverage.covered(screen,monitor,[left,windowAt(-796,796)]), "gap")
+        check(!Coverage.covered(screen,monitor,[windowAt(0,1600)]), "other monitor")
+        for (const extra of [{hidden:true},{visible:false},{mapped:false},{opacity:.8},
+                             {opaque:false},{at:null},{size:[0,0]}])
+            check(!Coverage.covered(screen,monitor,[windowAt(-1600,1600,extra)]), "excluded window")
+        full.workspace={id:-10,name:"special:scratch"}
+        check(!Coverage.covered(screen,monitor,[full]), "inactive workspace")
+        monitor.lastIpcObject.specialWorkspace={name:"special:scratch"}
+        check(Coverage.covered(screen,monitor,[full]), "visible special workspace")
+    }
     function run(): bool {
+        checkCoverage()
+        check(powerProfile==="auto" && !economy, "automatic AC")
+        batteryPower = true
+        check(economy, "automatic battery")
+        powerProfile = "normal"
+        check(!economy, "normal while unplugged")
+        powerProfile = "eco"
+        batteryPower = false
+        check(economy, "forced eco")
+        powerProfile = "auto"
+        check(!economy && refresh && animate, "AC restored without changing preferences")
         refresh = false
         check(barLabel==="₿ —", "BTC placeholder")
         accept(sample("BTC",0))

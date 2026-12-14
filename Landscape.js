@@ -75,13 +75,35 @@ function pine(c,x,y,h,n) {
     }
     c.closePath()
 }
-function paint(c,v,pts,change) {
-    const w=v.width,h=v.height,u=v.u
-    const clock=Sky.position(v.now,w/h)
-    const colors=Sky.palette(clock,palette(change),change)
-    const [,,haze,fog,sun,far,rock,ink]=colors
-    const end=pts[pts.length-1],sx=end.x,sy=end.y
-    const storm=Math.min(1,Math.max(0,(-change-3.5)/3))
+// Keep the expensive terrain samples for the lifetime of one screen size.
+function terrain(w,h,u,sx,depth) {
+    const distant=[], forest=[]
+    for (let j=0;j<3;j++) {
+        const samples=[]
+        for (let x=0;x<w;x+=2)
+            samples.push(h*(.455+.057*j+.186*ridge(4*x/w+2,74+j*16)))
+        distant.push(samples)
+    }
+    for (let j=0;j<4;j++) {
+        const samples=[]
+        for (let x=0;x<w;x+=2) {
+            // Reserve clearance for the entire range of the moving beacon.
+            samples.push(Math.max(depth+u*.067-Math.abs(x-sx)*.41,
+                h*(.766+.068*j+.088*ridge(x/w*3+12,49+j*8)
+                +.087*Math.sin(4.5*x/w+1.3*j)-.035*Math.abs(x/w-.5))))
+        }
+        forest.push(samples)
+    }
+    return {distant,forest}
+}
+function lighting(clock,change) {
+    return {clock, colors: Sky.palette(clock,palette(change),change),
+            storm: Math.min(1,Math.max(0,(-change-3.5)/3))}
+}
+function background(c,v,terrain,light,sy) {
+    const w=v.width,h=v.height,u=v.u,sx=w-v.edge
+    const {clock,colors,storm}=light
+    const [,,haze,fog,,far]=colors
     Sky.draw(c,w,h,u,clock,colors,storm)
     // Distant ridges fall away around the endpoint.
     for (let j=0;j<3;j++) {
@@ -91,10 +113,15 @@ function paint(c,v,pts,change) {
         g.addColorStop(1,Colors.mix(fog,far,.4*clock.day))
         band(c,w,h,x=>{
             const valley=Math.exp(-Math.pow((x-sx)/(.2*w),2))
-            return h*(.455+.057*j+.186*ridge(4*x/w+2,74+j*16)
-                +valley*(sy/h-.31-.165*clock.day))
+            return terrain.distant[j][x/2]+valley*(sy-h*(.31+.165*clock.day))
         },g)
     }
+}
+function market(c,v,pts,light) {
+    const {clock,colors}=light
+    const [,,,fog,sun,far,rock,ink]=colors
+    const w=v.width,h=v.height,u=v.u
+    const end=pts[pts.length-1],sx=end.x,sy=end.y
     // Paint a faceted near face whose upper contour is the price path.
     const slope=c.createLinearGradient(0,v.plotTop,0,h*.866)
     slope.addColorStop(0,Colors.mix(rock,far,.38))
@@ -110,7 +137,9 @@ function paint(c,v,pts,change) {
     c.closePath()
     c.fillStyle=slope
     c.fill()
-    c.clip()
+    // The ridge has a transparent canvas of its own. Its alpha can mask
+    // the facets directly without a complex clip path on every polygon.
+    c.globalCompositeOperation="source-atop"
     const face=Colors.mix("#96bce2","#f7eacd",clock.day)
     for (let i=1;i<pts.length;i++) {
         const a=pts[i-1],b=pts[i],lit=b.y>a.y
@@ -143,6 +172,11 @@ function paint(c,v,pts,change) {
         c.lineTo(summit.x,summit.y-u*.022)
         c.fillStyle=sun; c.fill()
     }
+}
+function foreground(c,v,terrain,light) {
+    const {clock,colors,storm}=light
+    const [,,,fog,,,rock,ink]=colors
+    const w=v.width,h=v.height,u=v.u,sx=w-v.edge
     // A veil of mist separates the tree lines from the market ridge.
     const mist=c.createLinearGradient(0,h*.57,0,h*.9)
     mist.addColorStop(0,Qt.alpha(fog,0))
@@ -152,8 +186,7 @@ function paint(c,v,pts,change) {
     c.fillRect(0,h*.57,w,h*.43)
     for (let j=0;j<4;j++) {
         const color=Colors.mix(Colors.mix(rock,"#37706e",clock.day*.8),ink,.19+j*.27)
-        const hill=x=>Math.max(sy+u*.067-Math.abs(x-sx)*.41,h*(.766+.068*j+.088*ridge(x/w*3+12,49+j*8)
-                +.087*Math.sin(4.5*x/w+1.3*j)-.035*Math.abs(x/w-.5)))
+        const hill=x=>terrain.forest[j][Math.floor(x/2)]
         band(c,w,h,hill,color)
         c.beginPath()
         for (let i=0;i<500;i++) {
@@ -181,14 +214,7 @@ function paint(c,v,pts,change) {
         }
         c.stroke()
     }
-    // Place the price light above mist and rain, even at the 24h low.
-    c.save()
-    c.translate(sx,sy)
-    c.scale(u/1080,u/1080)
-    beacon(c,v.beaconColors)
-    c.restore()
 }
-
 function radial(c,x,y,r,color,strength) {
     const grad=c.createRadialGradient(x,y,0,x,y,r)
     grad.addColorStop(0,Qt.alpha(color,strength))

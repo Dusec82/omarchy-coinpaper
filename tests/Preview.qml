@@ -21,6 +21,9 @@ Stage {
     readonly property real slideProgress: displayed === "Landscape" && front.item ? front.item.t : -1
     readonly property color marker: displayed === "Landscape" && front.item
                                     ? front.item.beaconColors.line : "transparent"
+    readonly property real phase: displayed === "Aurora" && front.item ? front.item.phase : -1
+    readonly property int ambientInterval: displayed === "Aurora" && front.item ? front.item.ambientInterval : 0
+    readonly property double sceneEnd: front.snapshot ? front.snapshot.end : 0
     readonly property bool valid: !!quote
     readonly property bool stale: !!front.item && front.item.stale
 }

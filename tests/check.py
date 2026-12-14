@@ -4,11 +4,11 @@ import random
 import sys
 import time
 from pathlib import Path
-from PySide6.QtCore import QUrl, Qt, qInstallMessageHandler
+from PySide6.QtCore import QObject, QUrl, Qt, qInstallMessageHandler
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlComponent
 from PySide6.QtQuick import QQuickView
-from PySide6.QtTest import QTest
+from PySide6.QtTest import QSignalSpy, QTest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.quotes import snapshot
@@ -187,6 +187,53 @@ for size in [(700,1150),(2000,760)]:
         root.setProperty('mode',mode)
         grab(mode+str(size[0]))
         assert root.property('stale')
+# Holding a covered screen stops ambient work and drops intermediate updates.
+root.setProperty("mode","Aurora")
+root.setProperty("motion",True)
+assert root.property("ambientInterval")==96
+root.setProperty("economy",True)
+assert root.property("ambientInterval")==320
+assert wait_until(lambda: root.property("phase")>0)
+root.setProperty("suspended",True)
+phase = root.property("phase")
+old_now = root.property("sceneTime")
+root.setProperty("now",time.time()*1000)
+root.setProperty("symbol","SOL")
+root.setProperty("inputRows",pair("SOL"))
+root.setProperty("mode","Landscape")
+QTest.qWait(420)
+assert root.property("phase")==phase and root.property("sceneTime")==old_now
+assert root.property("sceneSymbol")=="ETH" and root.property("displayed")=="Aurora"
+root.setProperty("suspended",False)
+assert wait_until(lambda: root.property("displayed")=="Landscape" and root.property("animate"))
+assert not root.property("changing") and root.property("sceneSymbol")=="SOL"
+assert root.property("sceneTime")==root.property("now")
+QTest.qWait(200)
+
+# A tick inside a candle must move the graph, without repainting terrain.
+def paints(layer):
+    item = root.findChild(QObject, "landscape"+layer)
+    assert item
+    return QSignalSpy(item.painted)
+
+sky,forest,ridge = [paints(name) for name in ("Sky","Forest","Ridge")]
+data = json.loads(root.property("inputRows"))
+data["end"] -= 10
+data["bars"][-1][4] += .001
+root.setProperty("inputRows",json.dumps(data))
+assert wait_until(lambda: root.property("slideProgress")==1)
+QTest.qWait(120)
+assert ridge.count()>1 and sky.count()==0 and forest.count()==0, (ridge.count(), sky.count(), forest.count())
+root.setProperty("suspended",True)
+count = ridge.count()
+data["end"] += 5
+root.setProperty("inputRows",json.dumps(data))
+QTest.qWait(250)
+assert ridge.count()==count and root.property("sceneEnd")!=data["end"]
+root.setProperty("suspended",False)
+assert wait_until(lambda: root.property("sceneEnd")==data["end"] and ridge.count()>count)
+assert root.property("slideProgress")==1
+print("Coverage, automatic power, cached layers and resume OK")
 assert not errors, errors[:2]
 w.close()
 print('OK')

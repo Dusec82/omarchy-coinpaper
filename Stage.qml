@@ -6,6 +6,11 @@ Item {
     property var quote: null
     property string mode: "Aurora"
     property bool motion: true
+    property bool suspended: false
+    property bool economy: false
+    property bool resuming: false
+    property double sceneTime: 0
+    readonly property bool animate: motion && !suspended && !resuming
     property double now: Date.now()
     property string staleText: "STALE DATA"
     property bool ready: false
@@ -29,8 +34,9 @@ Item {
             id: lights
             Aurora {
                 quote: slot.snapshot
-                now: stage.now
-                motion: stage.motion
+                now: stage.sceneTime
+                motion: stage.animate
+                economy: stage.economy
                 staleText: stage.staleText
             }
         }
@@ -39,8 +45,9 @@ Item {
             Chart {
                 mode: slot.name
                 quote: slot.snapshot
-                now: stage.now
-                motion: stage.motion
+                now: stage.sceneTime
+                motion: stage.animate
+                economy: stage.economy
                 staleText: stage.staleText
             }
         }
@@ -51,7 +58,7 @@ Item {
         id: fade
         property: "opacity"
         from: 0; to: 1
-        duration: 820
+        duration: stage.economy ? 450 : 820
         easing.type: Easing.InOutSine
         onFinished: stage.finish(target)
     }
@@ -65,7 +72,7 @@ Item {
         if (mode !== displayed || quote !== front.snapshot) Qt.callLater(syncScene)
     }
     function syncScene() {
-        if (!ready || changing || !quote) return
+        if (!ready || suspended || changing || !quote) return
         if (displayed === mode && displayedSymbol === quote.symbol) {
             front.snapshot = quote
             return
@@ -75,14 +82,23 @@ Item {
         slot.snapshot = quote
         slot.z = 1
         slot.active = true
-        if (motion && front.active) {
+        if (animate && front.active) {
             slot.layer.enabled = true
             fade.target = slot
             fade.start()
         } else finish(slot)
     }
-    Component.onCompleted: { ready = true; syncScene() }
+    Component.onCompleted: { sceneTime = now; ready = true; syncScene() }
+    onNowChanged: if (!suspended) sceneTime = now
+    onSuspendedChanged: {
+        if (!ready || suspended) return
+        // Apply only the latest data. Never replay hidden market movements.
+        resuming = true
+        sceneTime = now
+        syncScene()
+        Qt.callLater(() => resuming = false)
+    }
     onModeChanged: syncScene()
     onQuoteChanged: syncScene()
-    onMotionChanged: if (!motion && changing) fade.complete()
+    onAnimateChanged: if (!animate && changing) fade.complete()
 }

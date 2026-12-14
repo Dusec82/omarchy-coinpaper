@@ -1,14 +1,17 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
 import "Market.js" as Market
+import "Coverage.js" as Coverage
 
 FeedState {
     id: service
     property var shell: null
+    batteryPower: UPower.onBattery
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
@@ -43,12 +46,19 @@ FeedState {
             if (modes.indexOf(cfg.mode) >= 0) mode = cfg.mode
             animate = cfg.animate !== false
             refresh = cfg.refresh !== false
+            if (profiles.indexOf(cfg.powerProfile) >= 0) powerProfile = cfg.powerProfile
+            pauseCovered = cfg.pauseCovered !== false
         } catch (_) {}
         initialized = true
         resetFeed()
     }
     function save() {
-        prefs.setText(JSON.stringify({mode, symbol, animate, refresh}) + "\n")
+        prefs.setText(JSON.stringify({mode, symbol, animate, refresh, powerProfile, pauseCovered}) + "\n")
+    }
+    function selectProfile(name) {
+        if (profiles.indexOf(name) < 0 || name === powerProfile) return
+        powerProfile = name
+        save()
     }
     function select(name) {
         if (modes.indexOf(name) < 0 || name === mode) return
@@ -84,7 +94,11 @@ FeedState {
         blockLoading: true
         printErrors: false
     }
-    onActiveThemeChanged: if (initialized) resetFeed()
+    onActiveThemeChanged: {
+        if (initialized) resetFeed()
+        if (activeTheme && pauseCovered) geometryRefresh.restart()
+    }
+    onPauseCoveredChanged: if (activeTheme && pauseCovered) geometryRefresh.restart()
     onSymbolChanged: if (initialized) resetFeed()
     onRefreshChanged: if (initialized) resetFeed()
 
@@ -132,7 +146,33 @@ FeedState {
         repeat: true
         onTriggered: {
             service.now = Date.now()
+            // Pure resizes may have no dedicated Hyprland event. Reconcile
+            // geometry on the existing minute tick, even with quotes paused.
+            if (service.pauseCovered) geometryRefresh.restart()
             service.update()
+        }
+    }
+    // Coalesce bursts of window events. Read geometry through Quickshell's
+    // shared IPC model rather than spawning a process on each screen.
+    Connections {
+        target: Hyprland
+        enabled: service.activeTheme && service.pauseCovered
+        function onRawEvent(event) {
+            switch (event.name) {
+            case "fullscreen": case "openwindow": case "closewindow":
+            case "movewindowv2": case "changefloatingmode": case "workspacev2":
+            case "activespecialv2": case "activewindowv2": case "monitoraddedv2":
+            case "monitorremoved": case "configreloaded": case "pin":
+                geometryRefresh.restart()
+            }
+        }
+    }
+    Timer {
+        id: geometryRefresh
+        interval: 180
+        onTriggered: {
+            Hyprland.refreshMonitors()
+            Hyprland.refreshToplevels()
         }
     }
     Variants {
@@ -149,7 +189,8 @@ FeedState {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
             readonly property var monitor: Hyprland.monitorFor(screen)
-            readonly property var workspace: monitor ? monitor.activeWorkspace : null
+            readonly property bool covered: service.pauseCovered && !!monitor &&
+                Coverage.covered(screen,monitor,Hyprland.toplevels.values)
             Stage {
                 anchors.fill: parent
                 quote: service.quote
@@ -157,7 +198,8 @@ FeedState {
                 now: service.now
                 staleText: strings.t("stale")
                 motion: service.motionAllowed && !Style.reduceMotion
-                        && !(panel.workspace && panel.workspace.hasFullscreen)
+                suspended: service.sessionLocked || panel.covered
+                economy: service.economy
             }
         }
     }

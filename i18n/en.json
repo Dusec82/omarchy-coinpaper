@@ -8,5 +8,10 @@
   "motion": "Motion",
   "refresh": "Refresh prices",
   "paused": "Updates paused",
-  "next": "Right-click for next mode"
+  "next": "Right-click for next mode",
+  "power": "Power profile",
+  "auto": "Auto",
+  "normal": "Normal",
+  "eco": "Eco",
+  "covered": "Pause when covered"
 }

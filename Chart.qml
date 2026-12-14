@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "Market.js" as Market
 import "Draft.js" as Draft
-import "Landscape.js" as Scenery
 import "Colors.js" as Colors
 
 Item {
@@ -11,6 +10,7 @@ Item {
     property var quote
     property real now
     property string staleText
+    property bool economy: false
     property bool motion
     readonly property bool zen: mode === "Zen"
     readonly property bool land: mode === "Landscape"
@@ -29,8 +29,6 @@ Item {
     property var pairs: null
     property real t: 1
     property real trend: 0
-    readonly property int skyMinute: land ? Math.floor(now/60000) : 0
-    onSkyMinuteChanged: if (land && canvas) canvas.requestPaint()
     readonly property var beaconColors: land ? Colors.beacon(old ? old.change : trend, trend, t) : null
     property color accent: zen ? "#c7a773" : land ? beaconColors.text
         : blue ? (trend >= 0 ? "#65eaff" : "#ff996d") : (trend >= 0 ? "#58dcb2" : "#ff796e")
@@ -39,59 +37,81 @@ Item {
     readonly property string delta: quote ? (quote.change < 0 ? "−" : "+") + Math.abs(quote.change).toFixed(2) + "%" : ""
     readonly property real amount: quote ? (old && t < 1 ? old.price*(1-t) + quote.price*t : quote.price) : 0
     property var last: null
+    function redraw() {
+        if (plot.item) plot.item.requestPaint()
+    }
+    function finishSlide() {
+        slide.stop()
+        t = 1
+        pairs = null
+        redraw()
+    }
     onQuoteChanged: {
         if (!quote) return
         slide.stop()
         old = last
         last = quote
         pairs = motion ? Market.tween(old, quote) : null
-        if (pairs) { t = 0; slide.start() }
-        else t = 1
+        if (pairs) {
+            t = 0
+            slide.started = Date.now()
+            slide.start()
+        } else t = 1
         trend = quote.change
-        canvas.requestPaint()
+        redraw()
     }
-    NumberAnimation {
-        id: slide
-        target: view; property: "t"; from: 0; to: 1
-        duration: 1100; easing.type: Easing.OutCubic
-        onFinished: view.pairs = null
-    }
-    onMotionChanged: if (!motion && slide.running) slide.complete()
-    onTChanged: if (t === 1) canvas.requestPaint()
-    onAccentChanged: if (!land && canvas) canvas.requestPaint()
+    onMotionChanged: if (!motion && slide.running) finishSlide()
+    onAccentChanged: if (!land && plot && !slide.running) redraw()
+    // Schedule one paint per tick, independent of the compositor's frame rate.
+    // Elapsed time keeps slow frames from stretching a one-second transition.
     Timer {
-        interval: view.land ? 65 : 42
-        repeat: true; running: slide.running
-        onTriggered: canvas.requestPaint()
+        id: slide
+        property double started
+        interval: view.economy ? 120 : view.land ? 65 : 42
+        repeat: true
+        onTriggered: {
+            const f = (Date.now()-started)/(view.economy ? 760 : 1100)
+            if (f >= 1 || f < 0) { view.finishSlide(); return }
+            view.t = 1-Math.pow(1-f,3)
+            view.redraw()
+        }
+    }
+    function samples() {
+        const f = t
+        return pairs && f < 1 ? pairs.map(p =>
+            Qt.point(edge+span*(p[0]+(p[2]-p[0])*f), plotTop+depth*(p[1]+(p[3]-p[1])*f)))
+            : quote.points.map(p => Qt.point(edge+span*p[0],plotTop+depth*p[1]))
     }
     Rectangle {
         anchors.fill: parent
         color: view.zen ? "#0e0e0e" : view.blue ? "#092548" : view.land ? "#18243b" : "#0b1115"
     }
-    Canvas {
-        id: canvas
+    Loader {
+        id: plot
         anchors.fill: parent
-        onPaint: {
-            const c = getContext("2d")
-            if (!view.quote || !width || !height) return
-            c.reset()
-            c.save()
-            const f = view.t, q = view.quote
-            const pts = view.pairs && f < 1 ? view.pairs.map(p =>
-                Qt.point(view.edge+view.span*(p[0]+(p[2]-p[0])*f), view.plotTop+view.depth*(p[1]+(p[3]-p[1])*f)))
-                : q.points.map(p => Qt.point(view.edge+view.span*p[0],view.plotTop+view.depth*p[1]))
-            if (view.land) {
-                const change = view.old ? view.old.change*(1-f) + q.change*f : q.change
-                Scenery.paint(c,view,pts,change)
-            } else if (view.zen) {
-                Draft.trace(c, Market.smooth(pts), view.accent, Math.max(1,view.u*.00135))
-                Draft.dot(c,pts[pts.length-1],view.u*.0037,view.accent)
-            } else if (view.term) Draft.terminal(c,view)
-            else Draft.blueprint(c,view,pts)
-            c.restore()
+        sourceComponent: view.land ? landscape : drawing
+        Component {
+            id: landscape
+            LandscapeLayers { chart: view }
         }
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        Component {
+            id: drawing
+            Canvas {
+                onPaint: {
+                    if (!view.quote || !width || !height) return
+                    const c = getContext("2d")
+                    c.reset()
+                    if (view.term) { Draft.terminal(c,view); return }
+                    const pts = view.samples()
+                    if (view.zen) {
+                        Draft.trace(c, Market.smooth(pts), view.accent, Math.max(1,view.u*.00135))
+                        Draft.dot(c,pts[pts.length-1],view.u*.0037,view.accent)
+                    } else Draft.blueprint(c,view,pts)
+                }
+                onWidthChanged: requestPaint()
+                onHeightChanged: requestPaint()
+            }
+        }
     }
 
     component Type: Text {

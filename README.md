@@ -51,9 +51,23 @@ These are frames rendered by the plugin with simulated market data. Click any im
 1. Нажмите на символ актива и цену на панели. Символы ₿, Ξ и ◎ обозначают BTC, ETH и SOL. Пока цены нет, рядом с символом виден прочерк. Если котировка устарела, обновления остановлены или нет связи, кнопка приглушается. Наведите курсор, чтобы увидеть причину. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
 2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
 3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Валюта и режим сохраняются независимо и действуют на всех экранах. Правый клик меняет только оформление. Автоматической ротации валют нет. Композиция каждого экрана зависит от его пропорций.
-4. **Анимация** управляет движением обоев и плавным переходом. Системное ограничение анимации, блокировка сеанса и полноэкранное окно также останавливают движение на соответствующем экране. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
+4. **Анимация** управляет движением обоев и плавным переходом. Плагин учитывает системное ограничение анимации. При блокировке сеанса отрисовка приостанавливается на всех экранах. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
 
 При переключении темы плагин убирает слой обоев и прекращает запросы. При возврате загружается локальный снимок и сразу запрашивается новая цена, если обновления разрешены. До первого успешного запроса виден статичный фон без цифр. Настройки записываются в `~/.config/omarchy/coinpaper-live.json`. Для отключения выберите другую тему и выполните `omarchy plugin disable org.dusec.coinpaper`.
+
+### Энергосбережение
+
+В меню на панели выберите профиль. Он меняет только работу обоев, без переключения системного профиля питания.
+
+| Профиль | Работа обоев |
+| --- | --- |
+| **Авто** (по умолчанию) | От сети действует обычный режим, от батареи включается экономия. Источник питания сообщает UPower. |
+| **Обычный** | Фон Aurora обновляется примерно 10 раз в секунду, переходы между сценами занимают 820 мс. |
+| **Экономия** | Фон Aurora обновляется примерно 3 раза в секунду, графики рисуют меньше промежуточных кадров, переходы занимают 450 мс. |
+
+В Landscape плагин сохраняет слои неба, дальних гор и леса. При движении цены обновляются ближний хребет и маяк. Профиль не меняет интервал получения котировок и не включает отключённую вручную анимацию.
+
+**Пауза под окнами** включена по умолчанию. Если одно или несколько окон полностью закрыли рабочую область монитора, плагин приостанавливает отрисовку на нём. Цена на панели продолжает обновляться. Когда обои снова видны, они сразу показывают последний снимок. Hyprland не всегда передаёт прозрачность окон. Если обои видны сквозь развёрнутое окно, эту опцию можно отключить.
 
 ### Данные
 
@@ -93,6 +107,12 @@ In Landscape, a green, red or white mountain beacon marks the last price for a p
 With refresh enabled and the theme active, the service fetches public candles from Coinbase Exchange via HTTPS when you choose a pair and once per minute for that pair only. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
 
 The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
+
+### Power profiles
+
+**Auto** follows UPower and selects **Normal** on AC or **Eco** on battery. You can also select either profile manually. Eco lowers Aurora’s ambient refresh rate from about 10 to 3 frames per second, reduces chart animation frames and shortens scene transitions. Landscape caches the sky, distant mountains and forest independently of the moving price ridge and beacon. Profiles leave the system power plan, manual animation switch and one-minute feed interval untouched.
+
+**Pause when covered** is enabled by default. Rendering pauses independently for each monitor when windows cover its usable area, and on all monitors during session lock. The bar still receives quotes. The latest snapshot appears on resume. Hyprland may omit window opacity, so turn this option off if you want to see updates through a transparent maximized window.
 
 ### Update and removal
 
