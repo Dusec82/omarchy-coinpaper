@@ -107,16 +107,9 @@ FeedState {
         checkDisplays()
         checkSeasons()
         checkCoverage()
-        check(screens.powerProfile==="auto" && !screens.economy, "automatic AC")
-        screens.batteryPower = true
-        check(screens.economy, "automatic battery")
-        screens.powerProfile = "normal"
-        check(!screens.economy, "normal while unplugged")
-        screens.powerProfile = "eco"
-        screens.batteryPower = false
-        check(screens.economy, "forced eco")
-        screens.powerProfile = "auto"
-        check(!screens.economy && refresh && screens.defaults.animate, "AC restored without changing preferences")
+        screens.restoreDisplays({powerProfile:"eco",mode:"Landscape",animate:true})
+        check(screens.display("eDP-1").animate && screens.display("eDP-1").mode==="Landscape",
+              "legacy settings preserve per-screen motion and mode")
         refresh = false
         check(barLabel==="₿ —", "BTC placeholder")
         accept(sample("BTC",0))

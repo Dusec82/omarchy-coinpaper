@@ -8,8 +8,7 @@ Item {
     id: view
     property var quote: null
     property bool motion: true
-    property bool economy: false
-    readonly property int ambientInterval: economy ? 320 : 96
+    readonly property int ambientInterval: 96
     property double transitionStart: 0
     property real startTone: 0
     property real targetTone: 0
@@ -104,7 +103,7 @@ Item {
         id: clock
         property double lastTick
         readonly property bool moving: !!view.pairs || view.wave < 1 || view.tone !== view.targetTone
-        interval: moving ? (view.economy ? 96 : 32) : view.ambientInterval
+        interval: moving ? 32 : view.ambientInterval
         running: view.motion && view.visible
         repeat: true
         onRunningChanged: if (running) lastTick = Date.now()

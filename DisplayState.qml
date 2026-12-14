@@ -6,11 +6,7 @@ Item {
     property var assets: ({})
     readonly property var symbols: Object.keys(assets)
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
-    readonly property var profiles: ["auto", "normal", "eco"]
-    property string powerProfile: "auto"
-    property bool batteryPower: false
     property bool pauseCovered: true
-    readonly property bool economy: powerProfile === "auto" ? batteryPower : powerProfile === "eco"
     property bool sessionLocked: false
     property bool refresh: true
     property var defaults: ({symbol:"BTC", mode:"Aurora", animate:true})

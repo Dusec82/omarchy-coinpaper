@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.UPower
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
@@ -11,7 +10,6 @@ import "Coverage.js" as Coverage
 DisplayState {
     id: service
     property var shell: null
-    batteryPower: UPower.onBattery
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
@@ -54,7 +52,6 @@ DisplayState {
                     && Number.isFinite(place.lon) && Math.abs(place.lon) <= 180) city = place
             restoreDisplays(cfg)
             refresh = cfg.refresh !== false
-            if (profiles.indexOf(cfg.powerProfile) >= 0) powerProfile = cfg.powerProfile
             pauseCovered = cfg.pauseCovered !== false
         } catch (_) {}
         // Resolve a pre-0.6 selection once, without rewriting the user's settings.
@@ -75,12 +72,7 @@ DisplayState {
         }
     }
     function save() {
-        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, powerProfile, pauseCovered, displays:overrides})) + "\n")
-    }
-    function selectProfile(name) {
-        if (profiles.indexOf(name) < 0 || name === powerProfile) return
-        powerProfile = name
-        save()
+        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, pauseCovered, displays:overrides})) + "\n")
     }
     function activate() {
         if (activating || activeTheme) return
@@ -187,7 +179,6 @@ DisplayState {
                 staleText: strings.t("stale")
                 motion: !!panel.profile && panel.profile.animate && !service.sessionLocked && !Style.reduceMotion
                 suspended: service.sessionLocked || panel.covered
-                economy: service.economy
             }
         }
     }

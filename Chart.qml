@@ -11,7 +11,6 @@ Item {
     property real now
     property var city: null
     property string staleText
-    property bool economy: false
     property bool motion
     readonly property bool zen: mode === "Zen"
     readonly property bool land: mode === "Landscape"
@@ -68,10 +67,10 @@ Item {
     Timer {
         id: slide
         property double started
-        interval: view.economy ? 120 : view.land ? 65 : 42
+        interval: view.land ? 65 : 42
         repeat: true
         onTriggered: {
-            const f = (Date.now()-started)/(view.economy ? 760 : 1100)
+            const f = (Date.now()-started)/1100
             if (f >= 1 || f < 0) { view.finishSlide(); return }
             view.t = 1-Math.pow(1-f,3)
             view.redraw()

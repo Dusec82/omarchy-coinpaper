@@ -237,8 +237,6 @@ for size in [(700,1150),(2000,760)]:
 root.setProperty("mode","Aurora")
 root.setProperty("motion",True)
 assert root.property("ambientInterval")==96
-root.setProperty("economy",True)
-assert root.property("ambientInterval")==320
 assert wait_until(lambda: root.property("phase")>0)
 root.setProperty("suspended",True)
 phase = root.property("phase")
@@ -279,7 +277,7 @@ assert ridge.count()==count and root.property("sceneEnd")!=data["end"]
 root.setProperty("suspended",False)
 assert wait_until(lambda: root.property("sceneEnd")==data["end"] and ridge.count()>count)
 assert root.property("slideProgress")==1
-print("Coverage, automatic power, cached layers and resume OK")
+print("Coverage, ambient timing, cached layers and resume OK")
 assert not errors, errors[:2]
 w.close()
 print('OK')

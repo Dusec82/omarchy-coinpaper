@@ -8,7 +8,6 @@ Item {
     property var city: null
     property bool motion: true
     property bool suspended: false
-    property bool economy: false
     property bool resuming: false
     property double sceneTime: 0
     readonly property bool animate: motion && !suspended && !resuming
@@ -37,7 +36,6 @@ Item {
                 quote: slot.snapshot
                 now: stage.sceneTime
                 motion: stage.animate
-                economy: stage.economy
                 staleText: stage.staleText
             }
         }
@@ -49,7 +47,6 @@ Item {
                 quote: slot.snapshot
                 now: stage.sceneTime
                 motion: stage.animate
-                economy: stage.economy
                 staleText: stage.staleText
             }
         }
@@ -75,7 +72,7 @@ Item {
         id: fade
         property: "opacity"
         from: 0; to: 1
-        duration: stage.economy ? 450 : 820
+        duration: 820
         easing.type: Easing.InOutSine
         onFinished: stage.finish(target)
     }

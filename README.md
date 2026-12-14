@@ -8,7 +8,7 @@
 
 ## Install
 
-Tested on Omarchy 4.6.1. Coinpaper Live runs inside Omarchy Shell on Hyprland. The price feed uses Python 3 and `timeout` from coreutils. Automatic power switching uses UPower. The Qt 6 shaders are included.
+Tested on Omarchy 4.6.1. Coinpaper Live runs inside Omarchy Shell on Hyprland. The price feed uses Python 3 and `timeout` from coreutils. The Qt 6 shaders are included.
 
 Omarchy uses Git to download and update the plugin and jq to read plugin metadata. Neither runs as part of the price feed or wallpaper rendering.
 
@@ -56,7 +56,7 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 ### Установка и управление
 
-Плагин работает внутри Omarchy Shell на Hyprland. Для получения котировок нужны Python 3 и `timeout` из coreutils, для автоматической смены профиля питания — UPower. Готовые шейдеры Qt 6 входят в комплект. Omarchy использует Git для загрузки и обновления плагина, а jq для чтения его метаданных. Установите плагин командой из раздела [Install](#install). Если вы уже установили его из локальной копии, повторная установка не нужна.
+Плагин работает внутри Omarchy Shell на Hyprland. Для получения котировок нужны Python 3 и `timeout` из coreutils. Готовые шейдеры Qt 6 входят в комплект. Omarchy использует Git для загрузки и обновления плагина, а jq для чтения его метаданных. Установите плагин командой из раздела [Install](#install). Если вы уже установили его из локальной копии, повторная установка не нужна.
 
 1. Нажмите на символ актива и цену на панели. Символы ₿, Ξ и ◎ обозначают BTC, ETH и SOL. Пока цены нет, рядом с символом виден прочерк. Если котировка устарела, обновления остановлены или нет связи, кнопка приглушается. Наведите курсор, чтобы увидеть причину. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
 2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
@@ -65,23 +65,17 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 ### Несколько экранов
 
-У каждой панели своя цена. Меню открывается для её экрана. Вверху можно выбрать другой разъём (например, HDMI-A-1) или **Все**. Меняйте валюту, оформление и анимацию независимо. Например, выбрав **Все** и нажав BTC, вы сохраните разные оформления. «Все» действует только на подключённые экраны. Город Landscape, профиль питания, пауза под окнами и сетевые обновления общие.
+У каждой панели своя цена. Меню открывается для её экрана. Вверху можно выбрать другой разъём (например, HDMI-A-1) или **Все**. Меняйте валюту, оформление и анимацию независимо. Например, выбрав **Все** и нажав BTC, вы сохраните разные оформления. «Все» действует только на подключённые экраны. Город Landscape, пауза под окнами и сетевые обновления общие.
 
 При первом запуске используются настройки прежней версии. Для известных экранов выбор восстанавливается после переподключения. Идентификатор включает производителя, модель и серийный номер, а при его отсутствии — имя разъёма. Поэтому одинаковые экраны без серийного номера следует подключать к прежним портам. На одном мониторе переключатель экранов скрыт.
 
 При переключении темы плагин убирает слой обоев и прекращает запросы. При возврате загружается локальный снимок и сразу запрашивается новая цена, если обновления разрешены. До первого успешного запроса виден статичный фон без цифр. Настройки записываются в `~/.config/omarchy/coinpaper-live.json`. Для отключения выберите другую тему и выполните `omarchy plugin disable org.dusec.coinpaper`.
 
-### Энергосбережение
+### Анимация и экономия энергии
 
-В меню на панели выберите профиль. Он меняет только работу обоев, без переключения системного профиля питания.
+На аккумуляторе и от сети анимация работает с одинаковой частотой. Фоновое свечение Aurora обновляется примерно 10 раз в секунду, во время движения графика — до 31 раза в секунду. Переход между сценами занимает 820 мс. Анимацию можно отключить отдельно на любом экране. Котировки продолжат обновляться.
 
-| Профиль | Работа обоев |
-| --- | --- |
-| **Авто** (по умолчанию) | От сети действует обычный режим, от батареи включается экономия. Источник питания сообщает UPower. |
-| **Обычный** | Фон Aurora обновляется примерно 10 раз в секунду, переходы между сценами занимают 820 мс. |
-| **Экономия** | Фон Aurora обновляется примерно 3 раза в секунду, графики рисуют меньше промежуточных кадров, переходы занимают 450 мс. |
-
-В Landscape плагин сохраняет слои неба, дальних гор и леса. При движении цены обновляются ближний хребет и маяк. Профиль не меняет интервал получения котировок и не включает отключённую вручную анимацию.
+В Landscape плагин сохраняет слои неба, дальних гор и леса. При движении цены обновляются ближний хребет и маяк.
 
 **Пауза под окнами** включена по умолчанию. Если одно или несколько окон полностью закрыли рабочую область монитора, плагин приостанавливает отрисовку на нём. Цена на панели продолжает обновляться. Когда обои снова видны, они сразу показывают последний снимок. Hyprland не всегда передаёт прозрачность окон. Если обои видны сквозь развёрнутое окно, эту опцию можно отключить.
 
@@ -120,7 +114,7 @@ Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, 
 
 ### Multiple displays
 
-The menu targets its own display by default. Choose a connector to edit another display or **All** to change one setting on all connected displays. Asset, mode and motion are independent per display. City, power profile, pause when covered and price refresh are shared. Existing settings provide defaults for new displays. Preferences follow the monitor’s make, model and serial number. If no serial is available, reconnect identical monitors to the same ports. The selector hides with a single display.
+The menu targets its own display by default. Choose a connector to edit another display or **All** to change one setting on all connected displays. Asset, mode and motion are independent per display. City, pause when covered and price refresh are shared. Existing settings provide defaults for new displays. Preferences follow the monitor’s make, model and serial number. If no serial is available, reconnect identical monitors to the same ports. The selector hides with a single display.
 
 For a local development checkout, run `./install.sh` instead of the Git installation command. The installer backs up the bar configuration and enables the plugin. If copying, discovery or activation fails, you can rerun the installer. Existing installations are preserved. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
 
@@ -134,9 +128,9 @@ With refresh enabled and the theme active, the service fetches public candles vi
 
 The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
 
-### Power profiles
+### Motion and energy use
 
-**Auto** follows UPower and selects **Normal** on AC or **Eco** on battery. You can also select either profile manually. Eco lowers Aurora’s ambient refresh rate from about 10 to 3 frames per second, reduces chart animation frames and shortens scene transitions. Landscape caches the sky, distant mountains and forest independently of the moving price ridge and beacon. Profiles leave the system power plan, manual animation switch and one-minute feed interval untouched.
+Animation timing stays the same on battery and AC power. Aurora updates its ambient glow at about 10 frames per second and ramps up to 31 during chart motion. Scene transitions take 820 ms. Turning motion off on a display leaves price refresh enabled. Landscape caches the sky, distant mountains and forest independently of the moving price ridge and beacon.
 
 **Pause when covered** is enabled by default. Rendering pauses independently for each monitor when windows cover its usable area, and on all monitors during session lock. The bar still receives quotes. The latest snapshot appears on resume. Hyprland may omit window opacity, so turn this option off if you want to see updates through a transparent maximized window.
 
