@@ -44,8 +44,8 @@ function band(c,w,h,fn,style) {
     c.fillStyle=style
     c.fill()
 }
-function pine(c,x,y,h,n) {
-    c.moveTo(x,y-h)
+function pine(c,x,y,h,n,snowOnly=false) {
+    if (!snowOnly) c.moveTo(x,y-h)
     // Distant pines are a few pixels wide. Use a single silhouette there.
     if (h < 48) {
         c.lineTo(x-h*.095,y)
@@ -61,20 +61,34 @@ function pine(c,x,y,h,n) {
             const dx=h*(.007+.103*f)*sign*(.52+.65*hash(n+j*sign))
             const level=y-h*(1-.91*f)
             const rise=h*(.016+.056*f)
+            if (snowOnly) {
+                // Short tapered caps along the exposed edge of each bough.
+                // Keep the gaps fixed as the light and snow cover change.
+                const deposit=hash(97*n+31*j+sign)
+                if (deposit<.35 || j<2 || j>17) continue
+                const top=level-rise
+                const depth=h*.009*deposit
+                c.moveTo(x+dx*.32,top+rise*.04)
+                c.lineTo(x+dx*.67,top+rise*.31-depth)
+                c.lineTo(x+dx*.94,top+rise*.54)
+                c.lineTo(x+dx*.61,top+rise*.34+depth*.75)
+                c.closePath()
+                continue
+            }
             if (sign<0) c.lineTo(x+dx*.27,level-rise)
             c.lineTo(x+dx,level)
             c.lineTo(x+dx*.79,level-rise*.32)
             c.lineTo(x+dx*.91,level-rise*.48)
             if (sign>0) c.lineTo(x+dx*.27,level-rise)
         }
-        if (sign<0) {
+        if (!snowOnly && sign<0) {
             c.lineTo(x-h*.009,y-h*.13)
             c.lineTo(x-h*.009,y+.045*h)
             c.lineTo(x+h*.009,y+.045*h)
             c.lineTo(x+h*.009,y-h*.13)
         }
     }
-    c.closePath()
+    if (!snowOnly) c.closePath()
 }
 // Keep the expensive terrain samples for the lifetime of one screen size.
 function terrain(w,h,u,sx,depth) {
@@ -231,10 +245,20 @@ function foreground(c,v,terrain,light) {
         c.fillStyle=color
         c.fill()
         if (j===3) for(let i=0;i<46;i++) {
-            c.beginPath()
             const x=(i%2 ? hash(i)*.18 : 1-hash(i)*.15)*w
-            if (Math.abs(x-sx)>u*.061) pine(c,x,hill(x)+10,u*(.065+hash(i+21)*.20),i)
+            if (Math.abs(x-sx)<=u*.061) continue
+            const base=hill(x)+10, height=u*(.065+hash(i+21)*.20)
+            c.beginPath()
+            pine(c,x,base,height,i)
             c.fill()
+            const cover=Sky.smooth(.22,.96,light.snow)*Sky.smooth(.10,.23,height/u)
+            if (cover>0 && height>=48) {
+                c.beginPath()
+                pine(c,x,base,height,i,true)
+                c.fillStyle=Qt.alpha(light.powder,.56*cover)
+                c.fill()
+                c.fillStyle=color
+            }
         }
     }
     if (storm>0) {
