@@ -312,7 +312,7 @@ Item {
                 font.pixelSize: marker.size
                 font.weight: Font.DemiBold
                 font.letterSpacing: marker.size*.1
-                color: view.accent
+                color: marker.high ? "#67f6ae" : "#ff6879"
             }
             Label {
                 text: marker.stamp

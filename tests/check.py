@@ -78,6 +78,11 @@ for direction,trend in [("",8),("-down",-10)]:
         root.setProperty("mode",mode)
         assert root.property('displayed') == mode
         grab(mode+direction)
+        if mode == "Aurora":
+            for text, color in [("HIGH", "#67f6ae"), ("LOW", "#ff6879")]:
+                marker = root.findChild(QObject, text.lower()+"Marker")
+                label = next(item for item in marker.findChildren(QObject) if item.property("text")==text)
+                assert label.property("color").name() == color
 
 # Hold one snapshot while moving only the local clock, including offline use.
 root.setProperty("mode","Landscape")
