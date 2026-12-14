@@ -8,7 +8,9 @@
 
 ## Install
 
-Requires Omarchy Shell, Git, Python 3, coreutils and jq. Tested on Omarchy 4.6.1. The Qt 6 shaders are included.
+Tested on Omarchy 4.6.1. Coinpaper Live runs inside Omarchy Shell on Hyprland. The price feed uses Python 3 and `timeout` from coreutils. Automatic power switching uses UPower. The Qt 6 shaders are included.
+
+Omarchy uses Git to download and update the plugin and jq to read plugin metadata. Neither runs as part of the price feed or wallpaper rendering.
 
 ```bash
 omarchy plugin add https://github.com/Dusec82/omarchy-coinpaper.git --enable
@@ -46,7 +48,7 @@ These are frames rendered by the plugin with simulated market data. Click any im
 
 ### Установка и управление
 
-Нужны Omarchy Shell, Git, Python 3, coreutils и jq. Готовые шейдеры Qt 6 входят в комплект. Установите плагин командой из раздела [Install](#install). Если вы уже установили его из локальной копии, повторная установка не нужна.
+Плагин работает внутри Omarchy Shell на Hyprland. Для получения котировок нужны Python 3 и `timeout` из coreutils, для автоматической смены профиля питания — UPower. Готовые шейдеры Qt 6 входят в комплект. Omarchy использует Git для загрузки и обновления плагина, а jq для чтения его метаданных. Установите плагин командой из раздела [Install](#install). Если вы уже установили его из локальной копии, повторная установка не нужна.
 
 1. Нажмите на символ актива и цену на панели. Символы ₿, Ξ и ◎ обозначают BTC, ETH и SOL. Пока цены нет, рядом с символом виден прочерк. Если котировка устарела, обновления остановлены или нет связи, кнопка приглушается. Наведите курсор, чтобы увидеть причину. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
 2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
