@@ -10,7 +10,7 @@ Item {
     property bool suspended: false
     property bool resuming: false
     property double sceneTime: 0
-    readonly property bool animate: motion && !suspended && !resuming
+    readonly property bool animate: !!quote && motion && !suspended && !resuming
     property double now: Date.now()
     property string staleText: "STALE DATA"
     property bool ready: false

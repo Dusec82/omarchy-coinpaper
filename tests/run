@@ -1,4 +1,6 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-env QSG_RENDER_LOOP=basic QT_QPA_PLATFORM=xcb QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1 xvfb-run -a -s '-screen 0 2000x1350x24' timeout 90 python -u check.py "${1:-/tmp/coinpaper-live-test}"
+export QSG_RENDER_LOOP=basic QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi
+export QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1
+exec timeout 180 python -u check.py "${1:-/tmp/coinpaper-live-test}"

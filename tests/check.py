@@ -237,6 +237,15 @@ for size in [(700,1150),(2000,760)]:
 root.setProperty("mode","Aurora")
 root.setProperty("motion",True)
 assert root.property("ambientInterval")==96
+# A failed cold fetch can hide a panel while its previous scene is still loaded.
+saved_rows = root.property("inputRows")
+root.setProperty("inputRows", "")
+assert not root.property("animate")
+held = root.property("phase")
+QTest.qWait(240)
+assert root.property("phase") == held
+root.setProperty("inputRows", saved_rows)
+assert root.property("animate")
 assert wait_until(lambda: root.property("phase")>0)
 root.setProperty("suspended",True)
 phase = root.property("phase")

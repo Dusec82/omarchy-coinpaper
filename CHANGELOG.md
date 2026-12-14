@@ -1,0 +1,58 @@
+# Changelog
+
+Versions below track development milestones. The marketplace can list a different commit.
+
+## 0.7.2 — Unreleased
+
+- Consolidated installation around the standard Omarchy plugin command.
+- Made first-run theme copying retryable after an interruption. Existing user themes are preserved.
+- Stopped animation when a display has no usable quote after a failed request.
+- Refreshed the bilingual guide and all five previews. Added a reproducible gallery of seasonal scenes and two simultaneous displays.
+
+## 0.7.1
+
+- Kept the same animation timing on battery and AC power. Removed power profiles and the UPower dependency.
+- Retained per-display motion, pause when covered, session lock handling and cached landscape layers.
+
+## 0.7.0
+
+- Added per-display assets, scenes, motion settings and bar quotes. Select one output or all connected displays.
+- Shared requests across displays using the same asset. Stopped polling unused assets.
+
+## 0.6.1
+
+- Added Kraken and Bitstamp fallback for Coinbase Exchange. Each snapshot uses one venue and carries its source label.
+
+## 0.6.0
+
+- Added seasonal vegetation, mist and snow on ridges and foreground pine branches using local climate classes and hemisphere.
+
+## 0.5.0
+
+- Added offline city search, solar and lunar positions, twilight, lunar phases and moonlight in Landscape.
+
+## 0.4.0
+
+- Cached Landscape layers, reduced idle animation work and paused rendering under covering windows and during session lock.
+- Added automatic power profiles, subsequently removed in 0.7.1.
+- Fixed Aurora’s HIGH and LOW colours.
+
+## 0.3.2
+
+- Replaced the bar icon with the selected asset symbol and USD quote.
+
+## 0.3.1
+
+- Fixed switching between pairs, cache ordering, lock handling and chart transitions.
+
+## 0.3.0
+
+- Added manual BTC, ETH and SOL selection, per-asset caches and crossfades.
+
+## 0.2.0
+
+- Separated the mountain price beacon from the daily solar cycle in Landscape.
+
+## 0.1.0
+
+- Introduced Aurora, Landscape, Zen, Terminal and Blueprint with a single Omarchy bar selector.

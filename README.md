@@ -1,149 +1,146 @@
 # Coinpaper Live
 
-**BTC · ETH · SOL** &nbsp; / &nbsp; Live USD prices in the Omarchy bar and five animated wallpapers for every monitor.
+**BTC · ETH · SOL** in your Omarchy bar, with five live wallpapers. Choose a different asset, scene and motion setting for each display.
 
-[Install](#install) · [Screenshots](#screenshots) · [English guide](#english) · [По-русски](#русский) · [MIT](LICENSE)
+[Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md)
 
-[![Aurora with BTC rising against a green northern sky](preview.png)](preview.png)
+[![Aurora showing BTC with a green price line, daily high and low](preview.png)](preview.png)
 
 ## Install
 
-Tested on Omarchy 4.6.1. Coinpaper Live runs inside Omarchy Shell on Hyprland. The price feed uses Python 3 and `timeout` from coreutils. The Qt 6 shaders are included.
-
-Omarchy uses Git to download and update the plugin and jq to read plugin metadata. Neither runs as part of the price feed or wallpaper rendering.
+Tested on Omarchy 4.6.1 with Hyprland and Omarchy Shell. Omarchy uses Git and jq to install plugins. Coinpaper uses Python 3, its standard SQLite module and `timeout` from coreutils. The shaders, astronomical calculations and city index are included.
 
 ```bash
 omarchy plugin add https://github.com/Dusec82/omarchy-coinpaper.git --enable
 ```
 
-Click **₿ —** in the bar, choose an asset and a wallpaper, then select **Apply Coinpaper Live theme**. This changes the system palette and wallpaper. A right-click cycles through modes without changing the asset.
+Choose a bar section if prompted. Click the asset symbol on the bar, pick a scene and select **Apply Coinpaper Live theme**. This changes your system palette and wallpaper. The price updater runs inside the plugin. No API key, account or separate service is required.
 
 ## Screenshots
 
-These are frames rendered by the plugin with simulated market data. Click any image for the full 1536 × 864 view.
+[![Two displays at the same instant, BTC in Aurora and ETH in a moonlit Landscape](multi-monitor.png)](multi-monitor.png)
 
-| Landscape · Day | Landscape · Night |
+*Two independent scenes rendered side by side. All images use simulated prices. Click for full resolution.*
+
+| Spring · Moscow | Summer · Moscow |
 | --- | --- |
-| [![Daylight and a green summit beacon](landscape-day.png)](landscape-day.png) | [![Moonlight and a red summit beacon](landscape-night.png)](landscape-night.png) |
+| [![Spring greenery](landscape-spring.png)](landscape-spring.png) | [![Summer mountain ridge](landscape-day.png)](landscape-day.png) |
+| **Autumn · Moscow** | **Winter · Moscow** |
+| [![Copper forest in autumn](landscape-autumn.png)](landscape-autumn.png) | [![Snow on slopes and pine branches](landscape-winter.png)](landscape-winter.png) |
+| **Landscape · ETH** | **Aurora · BTC** |
+| [![Full moon and red summit beacon](landscape-night.png)](landscape-night.png) | [![Red aurora during a decline](aurora-down.png)](aurora-down.png) |
 | **Terminal · SOL** | **Blueprint · BTC** |
-| [![Solana candles and volume](terminal.png)](terminal.png) | [![Bitcoin chart with a drafting grid and a price reticle](blueprint.png)](blueprint.png) |
-| **Zen · ETH** | **Aurora · BTC** |
-| [![Minimal Ethereum price and gold line](zen.png)](zen.png) | [![Red aurora during a Bitcoin decline](aurora-down.png)](aurora-down.png) |
+| [![Candles and trading volume](terminal.png)](terminal.png) | [![Price reticle on a drafting grid](blueprint.png)](blueprint.png) |
+
+[![Zen with ETH and a gold price line](zen.png)](zen.png)
+
+## English
+
+### Controls
+
+Click the symbol and USD price to open the menu for that display. Choose BTC, ETH or SOL, then a scene. Right-click cycles scenes on the local screen while the theme is active. The asset stays selected. A dash means no price is available. Hover over a dimmed quote for its status.
+
+| Scene | What you see |
+| --- | --- |
+| Aurora | A glowing price line, opening reference, green HIGH and red LOW markers with local times. |
+| Landscape | The ridge follows price. The beacon is green for a gain, red for a loss and white for a flat period. |
+| Zen | Price, percentage change and a fine gold line. |
+| Terminal | 15-minute candles, volume in the base asset and intraperiod extremes. |
+| Blueprint | A drafting grid with a crosshair at the latest price. |
+
+**Multiple displays.** Select a connector such as HDMI-A-1 to edit another display. **All** applies only the setting you change to every connected screen. Each bar keeps its own price. The selector hides with one display. Existing settings are the defaults for new screens. Preferences follow make, model and serial number. When a serial is missing, keep identical monitors on the same ports. City, price refresh and the pause policy are shared.
+
+**Motion.** Set it per screen. Aurora updates its ambient glow at about 10 FPS on battery and AC, with faster updates during price transitions. Reduced motion is respected. **Pause when covered** pauses rendering independently when windows cover a display’s work area. Locking pauses all screens. Prices continue to update. If transparent windows hide the animation, turn off this option.
+
+### Landscape sky and seasons
+
+Select Landscape, reopen the menu and click **Choose a city**. Search in Latin or Cyrillic, check the country and region, then click or use ↑, ↓ and Enter. Esc cancels. Open **City** to clear the selection.
+
+The sky follows the selected coordinates, including twilight, polar seasons, lunar phase and tilt. The Moon can appear in daylight or disappear behind the ridge. East is on the left. Terrain and scale are stylized. Snow, vegetation and mist change gradually with the hemisphere, latitude and local climate class. This is a seasonal illustration without live weather. Clearing the city restores the original palette and a 06:00–18:00 sun cycle on the computer clock.
+
+City search and sky calculations work offline. No automatic location lookup is performed. Choose a nearby town if yours is missing. The visible sky updates every minute even when price refresh is paused. Switching themes removes the live layers and stops price requests.
+
+### Prices and privacy
+
+While the theme and refresh are active, each asset in use gets one shared feed. It fetches on first use and then once a minute. Requests go to Coinbase Exchange, then Kraken and Bitstamp if necessary. Only the pair and candle request parameters are needed. The plugin does not send city or monitor settings to the exchanges. The label at the bottom identifies the exchange behind the displayed data.
+
+Each snapshot uses 288 consecutive five-minute USD candles from one venue. The latest can be partial. Change is measured from the first open to the last close, covering 23 h 55 min to 24 h. Line charts sample opening and closing values. Terminal groups candles by local quarter-hour, retaining intraperiod highs and lows. Edge buckets may be partial. Prices may differ across exchanges.
+
+If requests fail, the last valid snapshot keeps its source label. Data older than 15 minutes is flagged. While fetching a new pair without cache, the old chart keeps its original label. If no data is available, the static wallpaper is shown.
+
+### Update and removal
+
+Run `omarchy plugin update org.dusec.coinpaper` to update. Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
 
-Живые обои BTC/USD, ETH/USD и SOL/USD для Omarchy 4. Один плагин добавляет кнопку на панель и рисует обои на каждом мониторе в процессе Omarchy Shell. В комплекте есть отдельная тема `coinpaper-live`. Предыдущая установка Coinpaper для работы не нужна.
+### Установка
 
-| Режим | Вид | Что показывает |
-| --- | --- | --- |
-| Aurora | ![Aurora](previews/Aurora.png) | Северное сияние, график со свечением, цена в начале периода и метки экстремумов. |
-| Landscape | ![Landscape](previews/Landscape.png) | Горный маяк отмечает последнюю цену на хребте. При росте за 24 часа он зелёный, при снижении красный, при нулевом изменении белый. |
-| Zen | ![Zen](previews/Zen.png) | Цена, изменение за сутки и тонкая золотая линия. |
-| Terminal | ![Terminal](previews/Terminal.png) | 15-минутные свечи, объём в выбранной валюте, временная шкала и экстремумы. |
-| Blueprint | ![Blueprint](previews/Blueprint.png) | Чертёжная сетка, штриховка и прицел на последней точке. При снижении линия становится коралловой. |
+Плагин работает внутри Omarchy Shell на Hyprland. Проверен на Omarchy 4.6.1. Для установки Omarchy использует Git и jq. Плагину нужны Python 3 со стандартным модулем SQLite и `timeout` из coreutils. Шейдеры, база городов и расчёты Солнца и Луны входят в комплект.
 
-[Полноразмерные снимки](#screenshots) и миниатюры созданы в самом плагине на тестовых данных.
+1. Выполните команду из раздела [Install](#install). Если Omarchy предложит выбрать место на панели, укажите нужную секцию.
+2. Нажмите на символ актива на панели. Выберите BTC, ETH или SOL и оформление.
+3. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует тему и изменит системную палитру и фон. Существующую копию темы он сохранит. Обновление цен встроено в плагин. Ключи API и отдельные службы не нужны.
 
-### Небо в Landscape
+### Управление
 
-Выберите Landscape, снова откройте меню на панели и нажмите **Выбрать город**. Введите название кириллицей или латиницей. Сверьте страну и регион, затем нажмите на строку или используйте ↑, ↓ и Enter. Esc закрывает поиск без изменений. Для возврата к прежнему циклу откройте **Город** и сбросьте выбор.
+Левый клик открывает меню текущего экрана. Правый клик при активной теме переключает оформление только на этом экране, сохраняя валюту. Прочерк означает, что цены пока нет. Если кнопка приглушена, наведите на неё курсор, чтобы узнать причину.
 
-Плагин рассчитывает положение Солнца и Луны, фазу Луны и наклон освещённой части диска для выбранного города. Высота Солнца определяет освещение и сумерки, включая полярный день и ночь. Восток слева, запад справа. Рельеф и масштаб условные. Без города солнце проходит по дуге с 06:00 до 18:00 по часам компьютера. Небо обновляется раз в минуту при видимой сцене, даже если котировки приостановлены.
+| Режим | Что показывает |
+| --- | --- |
+| Aurora | Северное сияние, график со свечением, цена в начале периода, зелёная метка HIGH и красная LOW с местным временем. |
+| Landscape | График образует горный хребет. Маяк зелёный при росте, красный при падении и белый при нулевом изменении. |
+| Zen | Цена, изменение за сутки и тонкая золотая линия. |
+| Terminal | 15-минутные свечи, объём в единицах актива и экстремумы внутри интервалов. |
+| Blueprint | Чертёжная сетка и прицел на последней точке графика. |
 
-При выборе города включается смена сезонов. Высота снежного покрова, оттенки склонов и хвойного леса, густота дымки постепенно меняются в течение года. Лунный свет подсвечивает снег. Плагин учитывает полушарие, широту и климатический класс города. Это художественная модель сезонных изменений без прогноза погоды. Без города остаётся исходная палитра.
+[Галерея](#screenshots) показывает сцены на тестовых котировках, включая четыре сезона в Москве и два независимых экрана.
 
-Поиск и расчёты работают без сети. Выбранный город и его координаты сохраняются в `~/.config/omarchy/coinpaper-live.json`. Автоматического определения местоположения нет. Если вашего города нет в списке, выберите ближайший крупный город.
+**Несколько экранов.** У каждой панели своя цена. В меню можно выбрать другой разъём или **Все**. Меняется только выбранный параметр. Например, если нажать **Все**, затем BTC, на экранах сохранятся разные оформления. При одном экране переключатель скрыт. Новые экраны наследуют исходные настройки. Плагин запоминает производителя, модель и серийный номер. Если номера нет, для одинаковых моделей важен разъём. Город, пауза под окнами и обновление цен общие.
 
-### Установка и управление
+**Анимация** включается отдельно для каждого экрана. Фон Aurora обновляется примерно 10 раз в секунду как от сети, так и от аккумулятора. Во время движения графика частота выше. Плагин учитывает системное ограничение анимации. **Пауза под окнами** останавливает отрисовку на перекрытом экране, а блокировка сеанса — на всех. Котировки продолжают обновляться. Если под прозрачными окнами анимация замирает, отключите паузу.
 
-Плагин работает внутри Omarchy Shell на Hyprland. Для получения котировок нужны Python 3 и `timeout` из coreutils. Готовые шейдеры Qt 6 входят в комплект. Omarchy использует Git для загрузки и обновления плагина, а jq для чтения его метаданных. Установите плагин командой из раздела [Install](#install). Если вы уже установили его из локальной копии, повторная установка не нужна.
+### Небо и сезоны в Landscape
 
-1. Нажмите на символ актива и цену на панели. Символы ₿, Ξ и ◎ обозначают BTC, ETH и SOL. Пока цены нет, рядом с символом виден прочерк. Если котировка устарела, обновления остановлены или нет связи, кнопка приглушается. Наведите курсор, чтобы увидеть причину. Выберите BTC, ETH или SOL над списком режимов, затем нажмите миниатюру. По умолчанию выбран BTC.
-2. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует палитру и статичный фон в `~/.config/omarchy/themes/coinpaper-live/` и применит тему Omarchy. Это также меняет цвета интерфейса и приложений. Уже существующая тема с таким именем сохраняется.
-3. Открывайте меню для выбора другого режима или нажимайте правой кнопкой для перехода к следующему. Правый клик меняет только оформление на экране с этой кнопкой. Автоматической ротации валют нет. Композиция каждого экрана зависит от его пропорций.
-4. **Анимация** управляет движением обоев и плавным переходом. Плагин учитывает системное ограничение анимации. При блокировке сеанса отрисовка приостанавливается на всех экранах. **Обновлять котировки** разрешает сетевые запросы. Оба переключателя доступны ещё до активации темы.
+Выберите Landscape, снова откройте меню и нажмите **Выбрать город**. Введите название кириллицей или латиницей. Сверьте регион и страну, нажмите на строку или используйте ↑, ↓ и Enter. Esc закрывает поиск без изменений. Для сброса откройте **Город**.
 
-### Несколько экранов
+Положение Солнца и Луны, фаза и наклон лунного диска зависят от координат и времени. Луна бывает видна днём и может скрываться за хребтом. Восток слева. Масштаб и рельеф условные. Снег, растительность и дымка постепенно меняются с учётом полушария, широты и климатического класса. Фактическая погода не загружается. Без города действует исходная палитра и условный солнечный цикл с 06:00 до 18:00 по часам компьютера.
 
-У каждой панели своя цена. Меню открывается для её экрана. Вверху можно выбрать другой разъём (например, HDMI-A-1) или **Все**. Меняйте валюту, оформление и анимацию независимо. Например, выбрав **Все** и нажав BTC, вы сохраните разные оформления. «Все» действует только на подключённые экраны. Город Landscape, пауза под окнами и сетевые обновления общие.
+Поиск и расчёты работают без сети. Автоматического определения местоположения нет. Если вашего города нет в базе, выберите ближайший. Видимое небо обновляется раз в минуту даже при остановке котировок. Смена темы убирает живые обои и прекращает запросы.
 
-При первом запуске используются настройки прежней версии. Для известных экранов выбор восстанавливается после переподключения. Идентификатор включает производителя, модель и серийный номер, а при его отсутствии — имя разъёма. Поэтому одинаковые экраны без серийного номера следует подключать к прежним портам. На одном мониторе переключатель экранов скрыт.
+### Котировки и приватность
 
-При переключении темы плагин убирает слой обоев и прекращает запросы. При возврате загружается локальный снимок и сразу запрашивается новая цена, если обновления разрешены. До первого успешного запроса виден статичный фон без цифр. Настройки записываются в `~/.config/omarchy/coinpaper-live.json`. Для отключения выберите другую тему и выполните `omarchy plugin disable org.dusec.coinpaper`.
+При активной теме и включённых обновлениях плагин запрашивает каждый используемый актив при первом выборе и затем раз в минуту. Экраны с одной валютой используют общие данные. Сначала опрашивается Coinbase Exchange, при ошибке — Kraken, затем Bitstamp. Город и параметры мониторов биржам не передаются. Источник показанных данных указан внизу обоев.
 
-### Анимация и экономия энергии
+Весь график строится по 288 последовательным пятиминутным свечам одной биржи в USD. Последняя свеча может быть неполной. Изменение считается от открытия первой свечи до текущего закрытия последней за период от 23 ч 55 мин до 24 ч. Линейные графики используют первую цену открытия и цены закрытия. Terminal объединяет свечи по местным четвертям часа и учитывает экстремумы внутри интервалов. Крайние интервалы могут быть неполными. Цены разных бирж могут отличаться.
 
-На аккумуляторе и от сети анимация работает с одинаковой частотой. Фоновое свечение Aurora обновляется примерно 10 раз в секунду, во время движения графика — до 31 раза в секунду. Переход между сценами занимает 820 мс. Анимацию можно отключить отдельно на любом экране. Котировки продолжат обновляться.
+При сбое сохраняются последние данные с названием биржи. Через 15 минут появляется отметка об устаревании. Пока загружается новая пара без кеша, прежний график сохраняет свою подпись. Если данных нет, виден статичный фон.
 
-В Landscape плагин сохраняет слои неба, дальних гор и леса. При движении цены обновляются ближний хребет и маяк.
+### Обновление и удаление
 
-**Пауза под окнами** включена по умолчанию. Если одно или несколько окон полностью закрыли рабочую область монитора, плагин приостанавливает отрисовку на нём. Цена на панели продолжает обновляться. Когда обои снова видны, они сразу показывают последний снимок. Hyprland не всегда передаёт прозрачность окон. Если обои видны сквозь развёрнутое окно, эту опцию можно отключить.
+Для обновления выполните `omarchy plugin update org.dusec.coinpaper`. Перед удалением выберите другую тему Omarchy, затем выполните `omarchy plugin remove org.dusec.coinpaper`. Настройки, кеш и копия темы останутся на компьютере.
 
-### Данные
+## Local files
 
-Пока активна тема и разрешены обновления, сервис запрашивает свечи каждой используемой пары при первом выборе и затем раз в минуту. Когда пару перестаёт показывать последний экран, её запросы прекращаются. Сначала сервис запрашивает Coinbase Exchange. При ошибке или непригодных данных он пробует Kraken, затем Bitstamp. Каждое обновление начинается с Coinbase. При успешном ответе основной биржи на каждую уникальную пару достаточно одного HTTPS-запроса независимо от числа экранов. Смена оформления не вызывает сетевых запросов. Ключи API не нужны.
+| Path | Contents · Содержимое |
+| --- | --- |
+| `~/.config/omarchy/coinpaper-live.json` | Display preferences and city coordinates · Настройки экранов и координаты города |
+| `~/.local/state/coinpaper-live/` | Per-asset cache · Кеш котировок по активам |
+| `~/.config/omarchy/themes/coinpaper-live/` | Theme copied on first activation · Копия темы при первом включении |
 
-Внизу по центру обоев указана биржа, откуда получены показанные данные. При смене источника обновляется весь график, включая объёмы и экстремумы. Цены на разных биржах могут немного отличаться. Если все три недоступны, остаётся последняя успешная выборка с её подписью. Старые файлы без указания биржи относятся к Coinbase.
+## Development
 
-Снимки хранятся отдельно в `~/.local/state/coinpaper-live/` в файлах `btc.json`, `eth.json` и `sol.json`. Совместимость с кэшем BTC версии 0.2 сохранена. При смене валюты плагин сразу показывает её кэш. Запоздалый ответ сервера не перезаписывает более свежие данные той же пары. Если снимка ещё нет, до завершения запроса прежний график сохраняет свою исходную подпись. Когда связи нет или обновления выключены, для пары без кэша используется статичный фон. Через 15 минут появляется отметка об устаревших данных.
-
-Цена и экстремумы BTC округляются до целого доллара, ETH и SOL показываются до цента. Пары задаются в `assets.json`. Ключ — тикер на Coinbase Exchange с котировкой в USD, `decimals` — количество знаков после запятой, `glyph` — символ кнопки.
-
-Используются 288 последовательных пятиминутных свечей. Последняя может быть неполной, поэтому окно составляет от 23 ч 55 мин до 24 ч. Процент считается от открытия первой свечи до текущей цены закрытия последней. Линейные графики отображают открытие первой свечи и дальнейшие закрытия. При равных экстремумах Blueprint отмечает первое достижение цены. В Terminal тени показывают внутрисвечные экстремумы, а время HIGH и LOW обозначает начало соответствующего 15-минутного интервала по местному времени. Крайние интервалы могут быть неполными. Котировки могут отличаться от агрегированных цен других источников.
-
-### Удаление
-
-Сначала выберите другую тему Omarchy. Для удаления плагина выполните `omarchy plugin remove org.dusec.coinpaper`. Настройки, кэш котировок и тема в `~/.config/omarchy/themes/coinpaper-live/` останутся на компьютере.
-
-## Проверка и разработка
-
-Для установки из локальной копии можно использовать `./install.sh`. Установщик сохраняет резервную копию shell.json и добавляет кнопку справа на панель. При сбое копирования, обнаружения или включения плагина можно повторить установку. Существующую копию плагина установщик не перезаписывает.
+From a checkout, run the following checks. Rendering tests and gallery generation use PySide6 and offscreen OpenGL. The gallery uses the same QML scenes with fixed dates and simulated quotes.
 
 ```bash
 omarchy plugin validate .
 python -m unittest discover -s tests -v
-./tests/run /tmp/coinpaper-live-preview
-./build.sh
+./tests/run /tmp/coinpaper-live-test
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1 QSG_RENDER_LOOP=basic python tests/gallery.py /tmp/coinpaper-live-gallery
 ```
 
-Проверка сцен использует PySide6, Xvfb и OpenGL. Она создаёт снимки для растущего и падающего рынка, портретного и сверхширокого мониторов, проверяет быструю смену режимов, отключение движения и предупреждение о давности данных. Для пересборки шейдеров после правок GLSL нужен qsb из qt6-shadertools.
+After shader changes, run `./build.sh` with Qt 6 Shader Tools. See [data sources and build instructions](data/NOTICE.md) for the offline index.
 
-## English
+## License and credits
 
-Coinpaper Live is an Omarchy 4 bar widget and wallpaper service. Choose Aurora, Landscape, Zen, Terminal or Blueprint by clicking the asset symbol and USD price on the bar. A dash indicates a missing quote. Hover over a dimmed quote to see its status. Select BTC, ETH or SOL above the mode list. Right-click cycles wallpaper modes only. The currency stays selected until you change it. Each bar shows its own display’s price. Right-click changes the local mode only. During a transition, the incoming wallpaper fades over the previous one. Only the selected scene stays loaded.
-
-### Multiple displays
-
-The menu targets its own display by default. Choose a connector to edit another display or **All** to change one setting on all connected displays. Asset, mode and motion are independent per display. City, pause when covered and price refresh are shared. Existing settings provide defaults for new displays. Preferences follow the monitor’s make, model and serial number. If no serial is available, reconnect identical monitors to the same ports. The selector hides with a single display.
-
-For a local development checkout, run `./install.sh` instead of the Git installation command. The installer backs up the bar configuration and enables the plugin. If copying, discovery or activation fails, you can rerun the installer. Existing installations are preserved. Open its menu, choose a mode and select **Apply Coinpaper Live theme**. This installs the bundled palette and static background on first use and applies a system-wide Omarchy theme. You can turn off motion and network refresh independently. Switch themes and run `omarchy plugin disable org.dusec.coinpaper` to disable the plugin.
-
-In Landscape, a green, red or white mountain beacon marks the last price for a positive, negative or flat 24-hour change. Select Landscape, reopen the bar menu and click **Choose a city**. Search by name in Latin or Cyrillic, check the region and country, then click a result or use ↑, ↓ and Enter. Esc cancels. Open **City** to clear the selection.
-
-The sky uses the selected city's solar and lunar positions, lunar phase and tilt, including daytime moons and polar seasons. East is on the left. Terrain and scale are stylized. Without a city, the sun follows the computer clock from 06:00 to 18:00. The visible sky updates every minute even when quotes are paused. Search and calculations are offline. The city and coordinates stay in `~/.config/omarchy/coinpaper-live.json`. There is no automatic location lookup. For smaller towns, choose a nearby city.
-
-Selecting a city also enables seasons. Snow retreats up the slopes, forests change colour and mist varies with the time of year. Moonlight brightens winter snow. These gradual changes use hemisphere, latitude and local climate class. This is a seasonal illustration without live weather data. Clearing the city restores the original palette.
-
-With refresh enabled and the theme active, the service fetches public candles via HTTPS once per distinct visible pair and then every minute while at least one display uses it. Displays using the same pair share one feed, including while covered. Each update tries Coinbase first, then Kraken and Bitstamp in order if needed. The subtle label at the bottom centre identifies the exchange behind the displayed snapshot. A switch replaces all 288 candles together. If every request fails, the cached snapshot keeps its original label. Older caches came from Coinbase. BTC prices use whole dollars, ETH and SOL use cents. It keeps the newest valid snapshot for each pair, flags stale data after 15 minutes and stops fetching when you leave the theme. The latest of the 288 five-minute candles may be incomplete. Terminal groups the data by local quarter-hour, showing actual high, low and traded volume. Line-based modes plot sampled closing prices. The screenshots and thumbnails use simulated data.
-
-The development commands above validate the plugin, exercise the offline feed tests, render the scenes using PySide6 with Xvfb and OpenGL, and rebuild the included shaders with Qt 6 Shader Tools.
-
-### Motion and energy use
-
-Animation timing stays the same on battery and AC power. Aurora updates its ambient glow at about 10 frames per second and ramps up to 31 during chart motion. Scene transitions take 820 ms. Turning motion off on a display leaves price refresh enabled. Landscape caches the sky, distant mountains and forest independently of the moving price ridge and beacon.
-
-**Pause when covered** is enabled by default. Rendering pauses independently for each monitor when windows cover its usable area, and on all monitors during session lock. The bar still receives quotes. The latest snapshot appears on resume. Hyprland may omit window opacity, so turn this option off if you want to see updates through a transparent maximized window.
-
-### Update and removal
-
-For a Git installation, run `omarchy plugin update org.dusec.coinpaper` to update. To uninstall, switch to another Omarchy theme first, then run the following command.
-
-```bash
-omarchy plugin remove org.dusec.coinpaper
-```
-
-Removal leaves the settings in `~/.config/omarchy/coinpaper-live.json`, the quote cache in `~/.local/state/coinpaper-live/` and the installed theme in `~/.config/omarchy/themes/coinpaper-live/`.
-
-[MIT](LICENSE) · dusec
-
-City data adapted from [GeoNames](https://www.geonames.org/) (CC BY 4.0). Climate classes adapted from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) (CC BY 4.0). Astronomy by SunCalc (BSD). [Sources, changes and licenses](data/NOTICE.md).
+[MIT](LICENSE) · dusec. City data adapted from [GeoNames](https://www.geonames.org/) and climate classes from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) under CC BY 4.0. Astronomy by SunCalc (BSD). [Attribution and licenses](data/NOTICE.md).
