@@ -65,7 +65,8 @@ exec /usr/bin/cp "$@"
                 self.assertFalse(self.dest.exists())
         self.install()
         self.assertTrue((self.dest / "Service.qml").is_file())
-        self.assertTrue((self.dest / "scripts/quotes.py").is_file())
+        for file in ("scripts/quotes.py", "DisplayState.qml", "QuoteFeed.qml", "FeedState.qml"):
+            self.assertTrue((self.dest / file).is_file(), file)
         self.install("existing")
         self.assertTrue((self.dest / "Service.qml").is_file())
 

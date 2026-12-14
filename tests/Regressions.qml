@@ -7,6 +7,11 @@ import "../Coverage.js" as Coverage
 
 FeedState {
     id: feed
+    DisplayState {
+        id: screens
+        assets: feed.assets
+    }
+    readonly property bool motionAllowed: screens.defaults.animate && !screens.sessionLocked
     property string inputAssets
     assets: inputAssets ? Market.assets(inputAssets) : ({})
     property string cached
@@ -68,19 +73,50 @@ FeedState {
                 check(Math.abs(a[key]-b[key])<.06,"smooth daily transition "+key)
         }
     }
+    function checkDisplays() {
+        const panel = {name:"eDP-1",make:"A",model:"Internal",serial:""}
+        const tv = {name:"HDMI-A-1",make:"B",model:"TV",serial:"123"}
+        screens.restoreDisplays({symbol:"BTC",mode:"Landscape",animate:true})
+        screens.outputs = [panel,tv]
+        check(screens.usedSymbols.join()==="BTC","one subscription for two displays")
+        screens.configure(tv.name,"symbol","SOL")
+        screens.configure(tv.name,"mode","Aurora")
+        screens.configure(panel.name,"animate",false)
+        check(screens.usedSymbols.join()==="BTC,SOL","second feed")
+        const saved = JSON.parse(JSON.stringify(screens.overrides))
+        screens.outputs = [panel]
+        check(screens.usedSymbols.join()==="BTC","last subscriber disconnected")
+        screens.configure("*","symbol","ETH")
+        screens.outputs = [Object.assign({},tv,{name:"DP-4"}),panel]
+        check(screens.display("DP-4").symbol==="SOL","restore by serial on another port")
+        check(screens.display(panel.name).symbol==="ETH","only connected screens edited")
+        screens.restoreDisplays({mode:"Landscape",displays:saved})
+        check(screens.display("DP-4").mode==="Aurora" && !screens.display(panel.name).animate,"reload")
+        screens.configure("*","mode","Zen")
+        check(screens.displays.every(d=>d.mode==="Zen") && screens.usedSymbols.length===2,"apply one field")
+        screens.outputs = [panel,Object.assign({},panel,{name:"DP-2"})]
+        screens.configure("DP-2","symbol","SOL")
+        screens.configure(panel.name,"symbol","INVALID")
+        check(screens.display(panel.name).symbol==="BTC","identical models without serial")
+        screens.outputs = []
+        check(screens.usedSymbols.length===0,"sleep")
+        screens.outputs = [panel]
+        check(screens.usedSymbols.join()==="BTC","wake")
+    }
     function run(): bool {
+        checkDisplays()
         checkSeasons()
         checkCoverage()
-        check(powerProfile==="auto" && !economy, "automatic AC")
-        batteryPower = true
-        check(economy, "automatic battery")
-        powerProfile = "normal"
-        check(!economy, "normal while unplugged")
-        powerProfile = "eco"
-        batteryPower = false
-        check(economy, "forced eco")
-        powerProfile = "auto"
-        check(!economy && refresh && animate, "AC restored without changing preferences")
+        check(screens.powerProfile==="auto" && !screens.economy, "automatic AC")
+        screens.batteryPower = true
+        check(screens.economy, "automatic battery")
+        screens.powerProfile = "normal"
+        check(!screens.economy, "normal while unplugged")
+        screens.powerProfile = "eco"
+        screens.batteryPower = false
+        check(screens.economy, "forced eco")
+        screens.powerProfile = "auto"
+        check(!screens.economy && refresh && screens.defaults.animate, "AC restored without changing preferences")
         refresh = false
         check(barLabel==="₿ —", "BTC placeholder")
         accept(sample("BTC",0))
@@ -115,13 +151,13 @@ FeedState {
         cached = sample("ETH",0)
         symbol = "ETH"
 
-        relay.service = feed
+        relay.service = screens
         check(!motionAllowed, "already locked")
         panel.sessionLocked = false
         check(motionAllowed, "unlock")
         panel.sessionLocked = true
-        check(!motionAllowed && animate, "lock keeps preference")
-        animate = false
+        check(!motionAllowed && screens.defaults.animate, "lock keeps preference")
+        screens.defaults = Object.assign({},screens.defaults,{animate:false})
         panel.sessionLocked = false
         check(!motionAllowed, "manual pause survives unlock")
 

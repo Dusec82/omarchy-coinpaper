@@ -13,14 +13,38 @@ BarWidget {
     readonly property var live: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
     LockRelay { bar: root.bar; service: root.live }
     readonly property bool applied: !!live && live.activeTheme
-    readonly property string feedStatus: {
-        const s = live
-        if (!s || !s.activeTheme) return ""
-        if (!s.refresh) return strings.t(s.selectedQuote ? "paused" : "empty")
-        if (s.failed) return strings.t("offline")
-        if (!s.selectedQuote) return strings.t("loading") + " " + s.symbol + "/USD…"
-        return s.now - s.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
+    readonly property var displays: live ? live.displays : []
+    readonly property var localDisplay: live && card.popupScreen ? live.display(card.popupScreen.name) : null
+    readonly property var localFeed: localDisplay ? live.feeds[localDisplay.symbol] : null
+    property string selection: ""
+    readonly property bool allDisplays: displays.length > 1 && selection === "*"
+    readonly property var targetDisplay: live && selection && !allDisplays ? live.display(selection) || localDisplay : localDisplay
+    readonly property string destination: allDisplays ? "*" : targetDisplay ? targetDisplay.name : ""
+    function displayTitle(output) {
+        if (/^(eDP|LVDS|DSI)-/.test(output.name)) return strings.t("internal")
+        return output.model || output.name
     }
+    function common(field) {
+        if (!targetDisplay) return undefined
+        const value = targetDisplay[field]
+        return allDisplays && !displays.every(d => d[field] === value) ? undefined : value
+    }
+    readonly property string asset: common("symbol") || ""
+    readonly property string scene: common("mode") || ""
+    readonly property var motionSetting: common("animate")
+    readonly property var targetFeed: live && asset ? live.feeds[asset] : null
+    function status(channel) {
+        if (!applied || !channel) return ""
+        if (!live.refresh) return strings.t(channel.selectedQuote ? "paused" : "empty")
+        if (channel.failed) return strings.t("offline")
+        if (!channel.selectedQuote) return strings.t("loading") + " " + channel.symbol + "/USD…"
+        return live.now - channel.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
+    }
+    readonly property string feedStatus: status(localFeed)
+    readonly property string targetStatus: status(targetFeed)
+    onOpenedChanged: if (opened) selection = ""
+    onDisplaysChanged: if (selection && (displays.length < 2 || (selection !== "*" &&
+            !displays.some(d => d.name === selection)))) selection = ""
     readonly property color ink: Commons.Color.popups.text
     readonly property color highlight: Commons.Color.accent
     property bool opened: false
@@ -33,17 +57,18 @@ BarWidget {
         id: button
         anchors.fill: parent
         bar: root.bar
-        text: root.live ? root.live.barLabel : "…"
+        text: root.localFeed ? root.localFeed.barLabel : "…"
         textRotation: vertical ? (bar.position === "left" ? -90 : 90) : 0
         fixedHeight: vertical ? Math.ceil(labelWidth + scaledVerticalPadding*2) : -1
         dimmed: !root.applied || root.feedStatus.length > 0
-        tooltipText: "Coinpaper Live" + (root.live ? " · " + root.live.symbol + " · " + root.live.mode : "")
+        tooltipText: "Coinpaper Live" + (root.localDisplay ? " · " + root.localDisplay.symbol + " · " + root.localDisplay.mode : "")
                      + (root.feedStatus ? "\n" + root.feedStatus : "")
                      + (root.applied ? "\n" + strings.t("next") : "")
         onPressed: mouseButton => {
             if (mouseButton === Qt.RightButton && root.applied) {
                 const s = root.live
-                s.select(s.modes[(s.modes.indexOf(s.mode)+1) % s.modes.length])
+                const d = root.localDisplay
+                if (d) s.configure(d.name,"mode",s.modes[(s.modes.indexOf(d.mode)+1) % s.modes.length])
             } else root.toggle()
         }
     }
@@ -121,6 +146,48 @@ BarWidget {
                     font.pixelSize: Style.space(17)
                     leftPadding: Style.space(8)
                 }
+                Flow {
+                    width: menu.width
+                    visible: root.displays.length > 1
+                    spacing: Style.space(4)
+                    Repeater {
+                        model: root.displays.length > 1 ? root.displays.map(d => d.name).concat(["*"]) : []
+                        Rectangle {
+                            id: screenTab
+                            required property string modelData
+                            readonly property bool chosen: root.destination === modelData
+                            width: Math.min(menu.width, title.implicitWidth + Style.space(20))
+                            height: Style.space(30)
+                            radius: Style.space(6)
+                            color: chosen ? Qt.alpha(root.highlight,.19)
+                                          : Qt.alpha(root.ink, tapScreen.containsMouse ? .12 : .05)
+                            border.color: chosen ? Qt.alpha(root.highlight,.5) : "transparent"
+                            Caption {
+                                id: title
+                                anchors.centerIn: parent
+                                width: parent.width - Style.space(14)
+                                horizontalAlignment: Text.AlignHCenter
+                                text: screenTab.modelData === "*" ? strings.t("all") : screenTab.modelData
+                                color: screenTab.chosen ? root.highlight : root.ink
+                            }
+                            MouseArea {
+                                id: tapScreen
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.selection = screenTab.modelData
+                            }
+                        }
+                    }
+                }
+                Caption {
+                    width: menu.width
+                    leftPadding: Style.space(8)
+                    visible: root.displays.length > 1
+                    color: Qt.alpha(root.ink,.75)
+                    text: root.allDisplays ? strings.t("allHint") : root.targetDisplay
+                        ? root.displayTitle(root.targetDisplay) + " · " + root.scene : ""
+                }
                 Row {
                     id: assets
                     width: menu.width
@@ -131,7 +198,7 @@ BarWidget {
                         Rectangle {
                             id: tab
                             required property string modelData
-                            readonly property bool chosen: !!root.live && root.live.symbol === modelData
+                            readonly property bool chosen: root.asset === modelData
                             width: (assets.width - assets.spacing*(tabs.count-1)) / Math.max(1,tabs.count)
                             height: Style.space(34)
                             radius: Style.space(6)
@@ -161,7 +228,7 @@ BarWidget {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.live.selectSymbol(tab.modelData)
+                                onClicked: root.live.configure(root.destination,"symbol",tab.modelData)
                             }
                         }
                     }
@@ -177,8 +244,8 @@ BarWidget {
                         const s = root.live
                         if (!s) return ""
                         if (!root.applied) return strings.t("error")
-                        const q = s.selectedQuote
-                        if (!q) return root.feedStatus
+                        const q = root.targetFeed && root.targetFeed.selectedQuote
+                        if (!q) return root.allDisplays && !root.asset ? strings.t("mixed") : root.targetStatus
                         return q.symbol + "/USD   $" + Market.money(q.price,q) + "   "
                             + (q.change >= 0 ? "+" : "") + q.change.toFixed(2) + "%"
                     }
@@ -188,14 +255,14 @@ BarWidget {
                     leftPadding: Style.space(8)
                     color: Qt.alpha(root.ink,.78)
                     visible: text.length > 0
-                    text: root.live && root.applied && root.live.selectedQuote ? root.feedStatus : ""
+                    text: root.targetFeed && root.applied && root.targetFeed.selectedQuote ? root.targetStatus : ""
                 }
                 Repeater {
                     model: root.live ? root.live.modes : []
                     Rectangle {
                         id: row
                         required property string modelData
-                        readonly property bool chosen: !!root.live && root.live.mode === modelData
+                        readonly property bool chosen: root.scene === modelData
                         width: menu.width
                         height: Style.space(52)
                         radius: Style.space(7)
@@ -227,15 +294,27 @@ BarWidget {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                root.live.select(row.modelData)
+                                root.live.configure(root.destination,"mode",row.modelData)
                                 if (root.applied) root.close()
                             }
                         }
                     }
                 }
+                Option {
+                    title: strings.t("motion") + (root.motionSetting === undefined ? " · " + strings.t("mixed") : "")
+                    checked: root.motionSetting === true
+                    onClicked: if (root.live) root.live.configure(root.destination,"animate",!checked)
+                }
+                Caption {
+                    width: menu.width
+                    leftPadding: Style.space(8)
+                    visible: root.displays.length > 1
+                    color: Qt.alpha(root.ink,.7)
+                    text: strings.t("global")
+                }
                 Rectangle { width: menu.width; height: 1; color: Qt.alpha(root.ink,.12) }
                 Rectangle {
-                    visible: !!root.live && root.live.mode === "Landscape"
+                    visible: root.scene === "Landscape"
                     width: menu.width
                     height: Style.space(36)
                     radius: Style.space(6)
@@ -303,11 +382,6 @@ BarWidget {
                             }
                         }
                     }
-                }
-                Option {
-                    title: strings.t("motion")
-                    checked: !!root.live && root.live.animate
-                    onClicked: if (root.live) { root.live.animate = !checked; root.live.save() }
                 }
                 Option {
                     title: strings.t("covered")

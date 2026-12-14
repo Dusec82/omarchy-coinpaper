@@ -20,5 +20,10 @@
   "noCity": "No cities found",
   "cityError": "City search unavailable",
   "localCycle": "Computer clock · 06–18",
-  "resetCity": "Clear city and use computer clock"
+  "resetCity": "Clear city and use computer clock",
+  "all": "All",
+  "allHint": "All connected displays",
+  "mixed": "Mixed",
+  "global": "Shared settings",
+  "internal": "Built-in display"
 }

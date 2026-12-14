@@ -8,23 +8,28 @@ import qs.Commons
 import "Market.js" as Market
 import "Coverage.js" as Coverage
 
-FeedState {
+DisplayState {
     id: service
     property var shell: null
     batteryPower: UPower.onBattery
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
-    property int generation: 0
-    readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
-    property string mode: "Aurora"
+    property double now: Date.now()
+    // Refreshing Hyprland window geometry should not rebuild menu delegates.
+    readonly property string topology: JSON.stringify(Quickshell.screens.map(screen => {
+        const monitor = Hyprland.monitorFor(screen)
+        const info = monitor && monitor.lastIpcObject || {}
+        return {name:screen.name, model:info.model || screen.model || "",
+                make:info.make || "", serial:info.serial || screen.serialNumber || ""}
+    }))
+    outputs: JSON.parse(topology)
+    onEdited: save()
     property var city: null
     property bool initialized: false
     property bool activeTheme: false
-    property bool failed: false
     property bool activationFailed: false
     readonly property bool activating: activation.running
-    readonly property bool polling: initialized && activeTheme && refresh
     Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
     FileView {
         id: prefs
@@ -47,9 +52,7 @@ FeedState {
             if (place && typeof place.name === "string" && place.name.length
                     && Number.isFinite(place.lat) && Math.abs(place.lat) <= 90
                     && Number.isFinite(place.lon) && Math.abs(place.lon) <= 180) city = place
-            if (symbols.indexOf(cfg.symbol) >= 0) symbol = cfg.symbol
-            if (modes.indexOf(cfg.mode) >= 0) mode = cfg.mode
-            animate = cfg.animate !== false
+            restoreDisplays(cfg)
             refresh = cfg.refresh !== false
             if (profiles.indexOf(cfg.powerProfile) >= 0) powerProfile = cfg.powerProfile
             pauseCovered = cfg.pauseCovered !== false
@@ -61,7 +64,6 @@ FeedState {
             migration.running = true
         }
         initialized = true
-        resetFeed()
     }
     Process {
         id: migration
@@ -73,21 +75,11 @@ FeedState {
         }
     }
     function save() {
-        prefs.setText(JSON.stringify({mode, city, symbol, animate, refresh, powerProfile, pauseCovered}) + "\n")
+        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, powerProfile, pauseCovered, displays:overrides})) + "\n")
     }
     function selectProfile(name) {
         if (profiles.indexOf(name) < 0 || name === powerProfile) return
         powerProfile = name
-        save()
-    }
-    function select(name) {
-        if (modes.indexOf(name) < 0 || name === mode) return
-        mode = name
-        save()
-    }
-    function selectSymbol(name) {
-        if (symbols.indexOf(name) < 0 || name === symbol) return
-        symbol = name
         save()
     }
     function activate() {
@@ -109,55 +101,19 @@ FeedState {
         onLoadFailed: service.activeTheme = false
         onLoaded: service.activeTheme = text().trim() === "coinpaper-live"
     }
-    FileView {
-        id: cache
-        blockLoading: true
-        printErrors: false
-    }
     onActiveThemeChanged: {
-        if (initialized) resetFeed()
+        now = Date.now()
         if (activeTheme && pauseCovered) geometryRefresh.restart()
     }
     onPauseCoveredChanged: if (activeTheme && pauseCovered) geometryRefresh.restart()
-    onSymbolChanged: if (initialized) resetFeed()
-    onRefreshChanged: if (initialized) resetFeed()
-
-    function resetFeed() {
-        generation++
-        now = Date.now()
-        failed = false
-        if (feed.busy) feed.running = false
-        if (!activeTheme) {
-            cache.path = ""
-            quote = null
-            return
-        }
-        cache.path = home + "/.local/state/coinpaper-live/" + symbol.toLowerCase() + ".json"
-        restoreQuote(cache.text())
-        Qt.callLater(update)
-    }
-    function update() {
-        if (!polling || feed.busy || symbols.indexOf(symbol) < 0) return
-        feed.requestId = generation
-        feed.command = ["timeout", "20s", "python3", scripts + "quotes.py", symbol]
-        feed.busy = true
-        feed.running = true
-    }
-    Process {
-        id: feed
-        property int requestId: -1
-        property bool busy: false
-        stdout: StdioCollector { id: response; waitForEnd: true }
-        onExited: code => {
-            busy = false
-            // A cancelled request can finish after several rapid selections.
-            if (requestId !== service.generation) {
-                Qt.callLater(service.update)
-                return
-            }
-            if (!service.polling) return
-            service.failed = code !== 0 || !service.accept(response.text)
-            if (service.failed && !service.selectedQuote) service.quote = null
+    property var feeds: ({})
+    Repeater {
+        model: service.symbols
+        delegate: QuoteFeed { backend: service }
+        onItemAdded: (index, item) => {
+            const next = Object.assign({}, service.feeds)
+            next[item.symbol] = item
+            service.feeds = next
         }
     }
     Timer {
@@ -169,7 +125,10 @@ FeedState {
             // Pure resizes may have no dedicated Hyprland event. Reconcile
             // geometry on the existing minute tick, even with quotes paused.
             if (service.pauseCovered) geometryRefresh.restart()
-            service.update()
+            for (const symbol of service.usedSymbols) {
+                const channel = service.feeds[symbol]
+                if (channel) channel.update()
+            }
         }
     }
     // Coalesce bursts of window events. Read geometry through Quickshell's
@@ -196,11 +155,19 @@ FeedState {
         }
     }
     Variants {
-        model: service.activeTheme && service.quote ? Quickshell.screens : []
+        model: service.initialized && service.activeTheme ? Quickshell.screens : []
         PanelWindow {
             id: panel
             required property var modelData
             screen: modelData
+            readonly property var profile: service.display(modelData.name)
+            readonly property var channel: profile ? service.feeds[profile.symbol] : null
+            readonly property var current: channel ? channel.selectedQuote : null
+            // Preserve the last correctly labelled scene during a cold fetch.
+            property var previous: null
+            onCurrentChanged: if (current) previous = current
+            readonly property var shown: current || (channel && channel.polling && !channel.failed ? previous : null)
+            visible: !!shown
             color: "transparent"
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
@@ -213,12 +180,12 @@ FeedState {
                 Coverage.covered(screen,monitor,Hyprland.toplevels.values)
             Stage {
                 anchors.fill: parent
-                quote: service.quote
-                mode: service.mode
+                quote: panel.shown
+                mode: panel.profile ? panel.profile.mode : "Aurora"
                 city: service.city
                 now: service.now
                 staleText: strings.t("stale")
-                motion: service.motionAllowed && !Style.reduceMotion
+                motion: !!panel.profile && panel.profile.animate && !service.sessionLocked && !Style.reduceMotion
                 suspended: service.sessionLocked || panel.covered
                 economy: service.economy
             }

@@ -4,14 +4,6 @@ import "Market.js" as Market
 // Keep selection and cache validation independent of shell I/O.
 Item {
     property bool refresh: true
-    readonly property var profiles: ["auto", "normal", "eco"]
-    property string powerProfile: "auto"
-    property bool batteryPower: false
-    property bool pauseCovered: true
-    readonly property bool economy: powerProfile === "auto" ? batteryPower : powerProfile === "eco"
-    property bool sessionLocked: false
-    property bool animate: true
-    readonly property bool motionAllowed: animate && !sessionLocked
     property var assets: ({})
     readonly property var symbols: Object.keys(assets)
     property string symbol: "BTC"
