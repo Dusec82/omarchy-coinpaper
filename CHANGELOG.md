@@ -6,6 +6,9 @@ Versions below track development milestones. The marketplace can list a differen
 
 - Added 1H, 24H, 7D and 30D ranges per display across all five scenes. Matching screens share a feed and cache. Coinbase can refresh just the latest candles.
 - Added three bar color modes. The full quote follows the local trend by default, with symbol-only and neutral alternatives.
+- Added a two-second focus transition between scenes, assets and ranges. Kept the previous wallpaper visible while the next feed loads.
+- Removed rain and dimming of celestial objects during market declines in Landscape.
+- Clarified mixed selections in the All displays menu. Added English and Russian screenshots of the display controls.
 
 ## 0.8.0 — 2026-12-15
 

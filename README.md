@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.8.0** · [Release notes](https://github.com/Dusec82/omarchy-coinpaper/releases/tag/v0.8.0) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.0** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md)
 
@@ -18,7 +18,7 @@ omarchy plugin add https://github.com/Dusec82/omarchy-coinpaper.git --enable
 
 Choose a bar section if prompted. Click the asset symbol on the bar, pick a scene and select **Apply Coinpaper Live theme**. This changes your system palette and wallpaper. The price updater runs inside the plugin. No API key, account or separate service is required.
 
-**Upgrading from 0.4.0?** For a Git installation, run the command below once. Your existing preferences become the defaults for new displays. Open the bar menu to check for **v0.8.0**. If the old menu is still visible, run `omarchy restart shell`.
+**Upgrading from 0.4.0?** For a Git installation, run the command below once. Your existing preferences become the defaults for new displays. The bar menu shows the installed version. If the old menu is still visible, run `omarchy restart shell`.
 
 ```bash
 omarchy plugin update org.dusec.coinpaper
@@ -30,7 +30,7 @@ omarchy plugin update org.dusec.coinpaper
 
 [![Two displays at the same instant, BTC in Aurora and ETH in a moonlit Landscape](multi-monitor.png)](multi-monitor.png)
 
-*Two independent scenes rendered side by side. All images use simulated prices. Click for full resolution.*
+*Two independent scenes rendered side by side. Wallpaper previews use simulated prices. The menu screenshots below show live quotes at capture time. Click for full resolution.*
 
 | Spring · Moscow | Summer · Moscow |
 | --- | --- |
@@ -44,11 +44,18 @@ omarchy plugin update org.dusec.coinpaper
 
 [![Zen with ETH and a gold price line](zen.png)](zen.png)
 
+### Menu · Меню
+
+| Built-in display · Terminal · BTC 24H | External 4K display · Landscape · ETH 30D |
+| --- | --- |
+| [![English menu showing the built-in display and the 24-hour range](menu-terminal-en.png)](menu-terminal-en.png) | [![Меню на русском с настройками внешнего экрана и диапазоном 30 дней](menu-landscape-ru.png)](menu-landscape-ru.png) |
+| [English](menu-terminal-en.png) · [Русский](menu-terminal-ru.png) | [English](menu-landscape-en.png) · [Русский](menu-landscape-ru.png) |
+
 ## English
 
 ### Controls
 
-Click the symbol and USD price to open the menu for that display. Choose BTC, ETH or SOL, then a scene. Right-click cycles scenes on the local screen while the theme is active. The asset stays selected. A dash means no price is available. Hover over a dimmed quote for its status.
+Click the symbol and USD price to open the menu for that display. Choose BTC, ETH or SOL, a range and a scene. Right-click cycles scenes on the local screen while the theme is active. The asset stays selected. A dash means no price is available. Hover over a dimmed quote for its status.
 
 | Scene | What you see |
 | --- | --- |
@@ -58,9 +65,9 @@ Click the symbol and USD price to open the menu for that display. Choose BTC, ET
 | Terminal | Candles, volume in the base asset and intraperiod extremes. |
 | Blueprint | A drafting grid with a crosshair at the latest price. |
 
-**Multiple displays.** Select a connector such as HDMI-A-1 to edit another display. **All** applies only the setting you change to every connected screen. Each bar keeps its own price. The selector hides with one display. Existing settings are the defaults for new screens. Preferences follow make, model and serial number. When a serial is missing, keep identical monitors on the same ports. City, price refresh and the pause policy are shared.
+**Multiple displays.** Select a connector such as HDMI-A-1 to edit another display. **All** applies only the setting you change to every connected screen. Each bar keeps its own price. The selector hides with one display. Existing settings are the defaults for new screens. Preferences follow make, model and serial number. When a serial is missing, keep identical monitors on the same ports. City, bar color mode, price refresh and the pause policy are shared. Different ranges fetch independently, so the latest price for the same asset can briefly differ across screens.
 
-**Motion.** Set it per screen. Aurora updates its ambient glow at about 10 FPS on battery and AC, with faster updates during price transitions. Reduced motion is respected. **Pause when covered** pauses rendering independently when windows cover a display’s work area. Locking pauses all screens. Prices continue to update. If transparent windows hide the animation, turn off this option.
+**Motion.** Set it per screen. The wallpaper briefly blurs and refocuses over two seconds when you change the asset, range or scene. Routine price updates keep the chart in focus. Aurora updates its ambient glow at about 10 FPS on battery and AC, with faster updates during price transitions. Reduced motion is respected. **Pause when covered** pauses rendering independently when windows cover a display’s work area. Locking pauses all screens. Prices continue to update. If transparent windows hide the animation, turn off this option.
 
 ### Landscape sky and seasons
 
@@ -90,23 +97,22 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 ## Русский
 
-**Что нового в [0.8.0](https://github.com/Dusec82/omarchy-coinpaper/releases/tag/v0.8.0)**
+**Что нового в 0.9.0**
 
-- На каждом мониторе можно выбрать свой актив, оформление и анимацию.
-- В Landscape положение Солнца и Луны зависит от выбранного города. Времена года меняют цвет леса и снежный покров.
-- Если Coinbase недоступна, плагин запрашивает данные у Kraken или Bitstamp. Название биржи видно внизу экрана.
-- Меню показывает установленную версию и сообщает о новых релизах.
+- Для каждого экрана можно выбрать час, сутки, неделю или 30 дней.
+- На панели можно выделить цветом символ актива или всю котировку.
+- При смене актива, диапазона или оформления обои за две секунды плавно размываются и снова становятся чёткими. Обычное обновление цены сохраняет резкость.
 
 Язык меню следует настройкам Omarchy. Доступны русский и английский. Для остальных языков используется английский.
 
-**Переход с 0.4.0.** Если вы установили плагин через `omarchy plugin add`, выполните `omarchy plugin update org.dusec.coinpaper`. Прежние настройки станут общими для новых экранов. Проверьте, что в меню появилась версия **v0.8.0**. Если меню осталось прежним, выполните `omarchy restart shell`.
+**Переход с 0.4.0.** Если вы установили плагин через `omarchy plugin add`, выполните `omarchy plugin update org.dusec.coinpaper`. Прежние настройки станут общими для новых экранов. Установленная версия указана в меню. Если меню осталось прежним, выполните `omarchy restart shell`.
 
 ### Установка
 
 Плагин работает внутри Omarchy Shell на Hyprland. Проверен на Omarchy 4.6.1. Для установки Omarchy использует Git и jq. Плагину нужны Python 3 со стандартным модулем SQLite и `timeout` из coreutils. Шейдеры, база городов и расчёты Солнца и Луны входят в комплект.
 
 1. Выполните команду из раздела [Install](#install). Если Omarchy предложит выбрать место на панели, укажите нужную секцию.
-2. Нажмите на символ актива на панели. Выберите BTC, ETH или SOL и оформление.
+2. Нажмите на символ актива на панели. Выберите BTC, ETH или SOL, диапазон и оформление.
 3. Нажмите **Включить тему Coinpaper Live**. При первом запуске плагин скопирует тему и изменит системную палитру и фон. Существующую копию темы он сохранит. Обновление цен встроено в плагин. Ключи API и отдельные службы не нужны.
 
 Если команда установки скопировала файлы, но оболочка не успела ответить, дождитесь её запуска и выполните `omarchy plugin list --json`. Если Coinpaper есть в списке, но выключен, выполните `omarchy plugin enable org.dusec.coinpaper`. Если он уже включён, повторять установку не нужно.
@@ -119,13 +125,13 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 | --- | --- |
 | Aurora | Северное сияние, график со свечением, цена в начале периода, зелёная метка HIGH и красная LOW с местным временем. |
 | Landscape | График образует горный хребет. Маяк зелёный при росте, красный при падении и белый при нулевом изменении. |
-| Zen | Цена, изменение за сутки и тонкая золотая линия. |
+| Zen | Цена, изменение за выбранный период и тонкая золотая линия. |
 | Terminal | Свечи, объём в единицах актива и экстремумы внутри интервалов. |
 | Blueprint | Чертёжная сетка и прицел на последней точке графика. |
 
-[Галерея](#screenshots) показывает сцены на тестовых котировках, включая четыре сезона в Москве и два независимых экрана.
+[Галерея](#screenshots) показывает сцены на тестовых котировках, включая четыре сезона в Москве и два независимых экрана. На снимках меню видны реальные котировки на момент съёмки.
 
-**Несколько экранов.** У каждой панели своя цена. В меню можно выбрать другой разъём или **Все**. Меняется только выбранный параметр. Например, если нажать **Все**, затем BTC, на экранах сохранятся разные оформления. При одном экране переключатель скрыт. Новые экраны наследуют исходные настройки. Плагин запоминает производителя, модель и серийный номер. Если номера нет, для одинаковых моделей важен разъём. Город, пауза под окнами и обновление цен общие.
+**Несколько экранов.** У каждой панели своя цена. В меню можно выбрать другой разъём или **Все**. Меняется только выбранный параметр. Например, если нажать **Все**, затем BTC, на экранах сохранятся разные оформления. При одном экране переключатель скрыт. Новые экраны наследуют исходные настройки. Плагин запоминает производителя, модель и серийный номер. Если номера нет, для одинаковых моделей важен разъём. Город, режим окраски котировки, пауза под окнами и обновление цен общие. Данные для разных диапазонов загружаются независимо, поэтому последняя цена одного актива на экранах может ненадолго различаться.
 
 **Анимация** включается отдельно для каждого экрана. Фон Aurora обновляется примерно 10 раз в секунду как от сети, так и от аккумулятора. Во время движения графика частота выше. Плагин учитывает системное ограничение анимации. **Пауза под окнами** останавливает отрисовку на перекрытом экране, а блокировка сеанса — на всех. Котировки продолжают обновляться. Если под прозрачными окнами анимация замирает, отключите паузу.
 
