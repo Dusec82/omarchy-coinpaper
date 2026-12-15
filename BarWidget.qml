@@ -388,7 +388,9 @@ BarWidget {
                         if (!s) return ""
                         if (!root.applied) return strings.t("error")
                         const q = root.targetFeed && root.targetFeed.selectedQuote
-                        if (!q) return root.allDisplays && !root.asset ? strings.t("mixed") : root.targetStatus
+                        if (root.allDisplays && !root.asset) return strings.t("mixedAssets")
+                        if (root.allDisplays && !root.period) return strings.t("mixedPeriods").arg(root.asset)
+                        if (!q) return root.targetStatus
                         return q.symbol + "/USD   $" + Market.money(q.price,q) + "   "
                             + (q.change >= 0 ? "+" : "") + q.change.toFixed(2) + "%"
                     }

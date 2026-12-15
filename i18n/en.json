@@ -26,6 +26,8 @@
   "resetCity": "Clear city and use computer clock",
   "all": "All",
   "allHint": "All connected displays",
+  "mixedAssets": "Different assets",
+  "mixedPeriods": "%1/USD · Different ranges",
   "mixed": "Mixed",
   "global": "Shared settings",
   "internal": "Built-in display"
