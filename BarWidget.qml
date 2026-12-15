@@ -14,7 +14,7 @@ BarWidget {
     readonly property var live: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
     LockRelay { bar: root.bar; service: root.live }
     readonly property bool applied: !!live && live.activeTheme
-    readonly property string updateTag: live && live.checksEnabled ? live.releaseTag : ""
+    readonly property string updateTag: live ? live.releaseTag : ""
     readonly property string updateLabel: updateTag ? strings.t("available").arg(updateTag) : ""
     readonly property var displays: live ? live.displays : []
     readonly property var localDisplay: live && card.popupScreen ? live.display(card.popupScreen.name) : null
@@ -419,11 +419,6 @@ BarWidget {
                     title: strings.t("refresh")
                     checked: !!root.live && root.live.refresh
                     onClicked: if (root.live) { root.live.refresh = !checked; root.live.save() }
-                }
-                Option {
-                    title: strings.t("checks")
-                    checked: !!root.live && root.live.checkUpdates
-                    onClicked: if (root.live) { root.live.checkUpdates = !checked; root.live.save() }
                 }
                 Rectangle {
                     visible: !root.applied && !!root.live

@@ -4,7 +4,7 @@ Versions below track development milestones. The marketplace can list a differen
 
 ## 0.8.0 — Unreleased
 
-- Added an optional daily check for stable GitHub releases while the theme is active. All displays share the result.
+- Added a daily check for stable GitHub releases regardless of the active theme. All displays share the result.
 - Added a bar indicator, installed version, release notes and an interactive Omarchy update action.
 
 ## 0.7.2
