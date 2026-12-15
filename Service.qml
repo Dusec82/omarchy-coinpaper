@@ -197,12 +197,8 @@ DisplayState {
             screen: modelData
             readonly property var profile: service.display(modelData.name)
             readonly property var channel: profile ? service.feeds[service.feedKey(profile)] : null
-            readonly property var current: channel ? channel.selectedQuote : null
-            // Preserve the last correctly labelled scene during a cold fetch.
-            property var previous: null
-            onCurrentChanged: if (current) previous = current
-            readonly property var shown: current || (channel && channel.polling && !channel.failed ? previous : null)
-            visible: !!shown
+            SceneSelection { id: selection; channel: panel.channel }
+            visible: !!selection.shown
             color: "transparent"
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
@@ -215,7 +211,7 @@ DisplayState {
                 Coverage.covered(screen,monitor,Hyprland.toplevels.values)
             Stage {
                 anchors.fill: parent
-                quote: panel.shown
+                quote: selection.shown
                 mode: panel.profile ? panel.profile.mode : "Aurora"
                 city: service.city
                 now: service.now

@@ -54,6 +54,23 @@ def wait_until(condition, timeout_ms=2500):
     return True
 
 
+selection = QQmlComponent(w.engine(), QUrl.fromLocalFile(str(Path(__file__).with_name("Selection.qml").resolve())))
+panel = selection.create()
+assert panel is not None, selection.errors()
+assert wait_until(lambda: panel.property("scene") == "BTC:24H")
+panel.setProperty("hides", 0)
+for field, value, expected in (("period", "7D", "BTC:7D"), ("period", "24H", "BTC:24H"),
+                               ("symbol", "ETH", "ETH:24H"), ("symbol", "BTC", "BTC:24H")):
+    panel.configure("panel", field, value)
+    assert wait_until(lambda: panel.property("scene") == expected)
+panel.coldSwitch()
+QTest.qWait(50)
+assert panel.property("scene") == "BTC:24H" and panel.property("hides") == 0
+panel.fail()
+assert wait_until(lambda: panel.property("scene") == "")
+print("Wallpaper remains mapped across asset and range switches")
+
+
 def grab(name):
     QTest.qWait(170)
     image = w.grabWindow()
