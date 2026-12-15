@@ -5,6 +5,7 @@ import "../Sky.js" as Sky
 
 Stage {
     id: preview
+    readonly property bool blurLayer: layer.enabled
     width: 1536
     height: 864
     property string period: "24H"

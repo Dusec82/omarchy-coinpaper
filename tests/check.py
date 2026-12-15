@@ -96,7 +96,7 @@ for exchange in ("Kraken", "Bitstamp", "Coinbase"):
     data = json.loads(fixture(8))
     data["exchange"] = exchange
     root.setProperty("inputRows", json.dumps(data))
-    assert root.property("changing")
+    assert root.property("changing") and not root.property("softness")
     assert wait_until(lambda: not root.property("changing"))
     assert exchange_label.property("text") == exchange
     grab("source-"+exchange)
@@ -104,9 +104,11 @@ root.setProperty("motion", False)
 modes=["Aurora","Landscape","Zen","Terminal","Blueprint"]
 for period, exchange in (("1H","Coinbase"), ("7D","Bitstamp"), ("30D","Kraken"), ("30D","Coinbase")):
     root.setProperty("motion", True)
+    previous_period = root.property("period")
     root.setProperty("period",period)
     root.setProperty("inputRows",fixture(4,period,exchange))
     assert root.property("valid") and root.property("changing")
+    assert root.property("refocus") == (period != previous_period)
     assert wait_until(lambda: not root.property("changing"))
     root.setProperty("motion", False)
     for mode in modes:
@@ -221,6 +223,7 @@ QTest.qWait(260)
 root.setProperty("mode","Zen")
 QTest.qWait(220)
 assert root.property('changing') and root.property('loaded') == 2
+assert root.property("softness") > 0 and root.property("blurLayer")
 root.setProperty("mode","Landscape")
 root.setProperty("mode","Aurora")
 QTest.qWait(1910)
@@ -231,6 +234,7 @@ QTest.qWait(170)
 root.setProperty("motion",False)
 QTest.qWait(110)
 assert root.property('displayed') == 'Terminal'
+assert not root.property("softness") and not root.property("blurLayer")
 # Legacy untagged snapshots are BTC-only. A late reply cannot supply the wrong pair.
 root.setProperty("symbol","ETH")
 root.setProperty("inputRows",fixture(1))
@@ -263,6 +267,7 @@ root.setProperty("symbol","ETH")
 root.setProperty("inputRows",pair("ETH"))
 QTest.qWait(120)
 assert root.property("changing") and root.property("sceneSymbol")=="BTC"
+assert root.property("refocus")
 root.setProperty("symbol","SOL")
 root.setProperty("inputRows",pair("SOL",-6))
 root.setProperty("mode","Zen")
@@ -323,6 +328,7 @@ data["bars"][-1][4] += .001
 root.setProperty("inputRows",json.dumps(data))
 assert wait_until(lambda: root.property("slideProgress")==1)
 QTest.qWait(120)
+assert not root.property("changing") and not root.property("softness")
 assert ridge.count()>1 and sky.count()==0 and forest.count()==0, (ridge.count(), sky.count(), forest.count())
 root.setProperty("suspended",True)
 count = ridge.count()

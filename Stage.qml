@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 
 Item {
     id: stage
@@ -20,11 +21,30 @@ Item {
     readonly property bool changing: fade.running
     readonly property int loaded: Number(first.active) + Number(second.active)
 
-    // Only the incoming scene needs an offscreen texture. Keep the outgoing
-    // scene opaque so that the desktop never shows through the blend.
+    property bool refocus: false
+    property real elapsed: 0
+    function ease(x) {
+        const f = Math.max(0, Math.min(1, x))
+        return f*f*(3-2*f)
+    }
+    // Soften the entire wallpaper before blending, then resolve the new scene.
+    // The effect and its textures exist only while the transition is running.
+    readonly property real softness: changing && refocus
+        ? ease(elapsed/250) * ease((fade.duration-elapsed)/400) : 0
+    layer.enabled: changing && refocus
+    layer.effect: MultiEffect {
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blurMax: 16
+        blur: stage.softness
+    }
+
     component Slot: Loader {
         id: slot
         property string name: ""
+        // The outgoing scene stays opaque, including during rapid switching.
+        opacity: z === 0 ? 1 : stage.refocus
+            ? stage.ease((stage.elapsed-220)/260) : stage.elapsed/fade.duration
         // A fading scene keeps its own instrument, price and chart together.
         property var snapshot: null
         active: false
@@ -70,11 +90,13 @@ Item {
     }
     NumberAnimation {
         id: fade
-        property: "opacity"
-        from: 0; to: 1
-        duration: 820
-        easing.type: Easing.InOutSine
-        onFinished: stage.finish(target)
+        property var incoming
+        target: stage
+        property: "elapsed"
+        from: 0; to: duration
+        easing.type: stage.refocus ? Easing.Linear : Easing.InOutSine
+        duration: stage.refocus ? 850 : 820
+        onFinished: stage.finish(incoming)
     }
     function finish(incoming) {
         front.active = false
@@ -82,7 +104,6 @@ Item {
         front = incoming
         front.layer.enabled = false
         front.z = 0
-        front.opacity = 1
         if (mode !== displayed || quote !== front.snapshot) Qt.callLater(syncScene)
     }
     function syncScene() {
@@ -92,6 +113,10 @@ Item {
             front.snapshot = quote
             return
         }
+        // A provider failover keeps the original plain crossfade.
+        refocus = displayed !== mode || displayedSymbol !== quote.symbol
+            || front.snapshot?.period !== quote.period
+        elapsed = 0
         const slot = front === first ? second : first
         slot.name = mode
         slot.snapshot = quote
@@ -99,7 +124,7 @@ Item {
         slot.active = true
         if (animate && front.active) {
             slot.layer.enabled = true
-            fade.target = slot
+            fade.incoming = slot
             fade.start()
         } else finish(slot)
     }
