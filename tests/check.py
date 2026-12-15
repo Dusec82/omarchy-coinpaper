@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 from PySide6.QtCore import QObject, QUrl, Qt, qInstallMessageHandler
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QImage
 from PySide6.QtQml import QQmlComponent
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QSignalSpy, QTest
@@ -140,6 +140,21 @@ def clock(hour, minute=0):
 clock(1)
 night = grab("night")
 assert root.property("sunlight")==0
+# A deep market drop must not dim the stars. Sample clear sky between
+# the quote and moon, above the ridge, at the same local time.
+def star_pixels(frame):
+    patch = frame.copy(540, 0, 320, 220).convertToFormat(QImage.Format_Grayscale8)
+    return sum(value > 88 for value in patch.constBits().cast("B"))
+
+reference_rows = root.property("inputRows")
+for period in ("7D", "30D"):
+    root.setProperty("period", period)
+    root.setProperty("inputRows", fixture(-100, period))
+    assert root.property("valid")
+    assert star_pixels(grab("night-drop-" + period)) > 5
+    assert root.findChild(QObject, "landscapeForest").property("y") > 0
+root.setProperty("period", "24H")
+root.setProperty("inputRows", reference_rows)
 clock(6,40)
 grab("dawn")
 clock(9)

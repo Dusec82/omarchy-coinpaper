@@ -56,7 +56,7 @@ function position(now,aspect,city) {
 const night=["#060e1e","#142844","#486582","#465a79","#efcc97","#293f5d","#162841","#040b17"]
 const day=["#3782b0","#87bed3","#ffefcd","#bfd3c7","#ffde91","#52819a","#254d62","#071f29"]
 
-// Preserve the market weather, especially at dawn and dusk.
+// Preserve the market tint, especially at dawn and dusk.
 function palette(clock,weather,change) {
     const weight=.52*smooth(.25,5,Math.abs(change))
     return weather.map((hue,i)=>{
@@ -107,12 +107,12 @@ function cloud(c,x,y,w,h,opacity,seed) {
     }
     c.restore()
 }
-function drawMoon(c,w,h,u,clock,storm) {
+function drawMoon(c,w,h,u,clock) {
     const m=clock.moon
     if (!m.visible || m.fraction<.001) return
     const x=m.x*w,y=m.y*h,r=u*.019
     c.save()
-    c.globalAlpha=m.visible*(1-.65*storm)*(1-.68*clock.light)
+    c.globalAlpha=m.visible*(1-.68*clock.light)
     diffuse(c,x,y,u*.16,"#a0c9ff",.17*m.fraction*(1-clock.light))
     diffuse(c,x,y,u*.049,"#cfeaff",.27*m.fraction*(1-clock.light))
     c.translate(x,y)
@@ -129,7 +129,7 @@ function drawMoon(c,w,h,u,clock,storm) {
     c.fill()
     c.restore()
 }
-function draw(c,w,h,u,clock,colors,storm) {
+function draw(c,w,h,u,clock,colors) {
     const [top,air,haze,,warm,,rock]=colors
     const sky=c.createLinearGradient(0,0,0,h)
     sky.addColorStop(0,top)
@@ -140,8 +140,7 @@ function draw(c,w,h,u,clock,colors,storm) {
     c.fillRect(0,0,w,h)
     c.save()
     if (clock.light<1) {
-        c.globalAlpha=(1-clock.light)*(1-.66*storm)
-        c.globalAlpha*=1-.62*(clock.moonlight || 0)
+        c.globalAlpha=(1-clock.light)*(1-.62*(clock.moonlight || 0))
         for(let i=0;i<850;i++) {
             const x=Math.abs((Math.sin(i*178.21)*23481.324)%1)*w
             const y=Math.abs((Math.sin(i*31.12)*9571.2)%1)*h*.48
@@ -153,7 +152,7 @@ function draw(c,w,h,u,clock,colors,storm) {
     }
     if (clock.moon) {
         c.globalAlpha=1
-        drawMoon(c,w,h,u,clock,storm)
+        drawMoon(c,w,h,u,clock)
     }
     else if (clock.light<1) {
         const mx=.667*w,my=.177*h
@@ -174,10 +173,9 @@ function draw(c,w,h,u,clock,colors,storm) {
     if (clock.light>0) {
         c.globalAlpha=clock.light
         diffuse(c,.01*w,.065*h,.84*h,"#123957",.48)
-        c.globalAlpha=clock.light*(1-.65*storm)
         diffuse(c,x,y,u*.55,warm,.45)
         diffuse(c,x,y,u*.14,"#fff4bf",.49)
-        c.globalAlpha=clock.visible*(1-.55*storm)
+        c.globalAlpha=clock.visible
         c.beginPath()
         c.arc(x,y,u*.031,0,Math.PI*2)
         c.fillStyle=Colors.mix("#ffda91","#fffdeb",clock.day)

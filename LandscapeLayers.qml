@@ -67,8 +67,7 @@ Item {
     Layer {
         objectName: "landscapeForest"
         cacheKey: scene.tintKey
-        // Only rain extends above the treeline.
-        y: scene.light.storm > 0 ? 0 : Math.floor(scene.height*.5)
+        y: Math.floor(scene.height*.5)
         height: scene.height-y
         onPaint: if (scene.terrain)
             Scenery.foreground(context2d(),scene.chart,scene.terrain,scene.light)

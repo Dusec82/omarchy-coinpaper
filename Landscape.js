@@ -120,14 +120,13 @@ function lighting(clock,change,season) {
     const snow=season ? season.frost : 0
     const silver=Colors.mix("#3c5774","#acc9e7",clock.moonlight || 0)
     const powder=Colors.mix(silver,Colors.mix("#ffddbc","#eef7ff",clock.day),clock.light)
-    return {clock,colors,season,snow,powder,
-            storm: Math.min(1,Math.max(0,(-change-3.5)/3))}
+    return {clock,colors,season,snow,powder}
 }
 function background(c,v,terrain,light,sy) {
     const w=v.width,h=v.height,u=v.u,sx=w-v.edge
-    const {clock,colors,storm}=light
+    const {clock,colors}=light
     const [,,haze,fog,,far]=colors
-    Sky.draw(c,w,h,u,clock,colors,storm)
+    Sky.draw(c,w,h,u,clock,colors)
     // Distant ridges fall away around the endpoint.
     for (let j=0;j<3;j++) {
         const tint=Colors.mix(haze,far,.33+.1*clock.day+j*.23)
@@ -214,7 +213,7 @@ function market(c,v,pts,light,terrain) {
     }
 }
 function foreground(c,v,terrain,light) {
-    const {clock,colors,storm}=light
+    const {clock,colors}=light
     const [,,,fog,,,rock,ink]=colors
     const w=v.width,h=v.height,u=v.u,sx=w-v.edge
     // A veil of mist separates the tree lines from the market ridge.
@@ -260,17 +259,6 @@ function foreground(c,v,terrain,light) {
                 c.fillStyle=color
             }
         }
-    }
-    if (storm>0) {
-        c.strokeStyle=Qt.alpha("#b4cbe0",.15*storm)
-        c.lineWidth=.7
-        c.beginPath()
-        for(let i=0;i<1600;i++) {
-            const x=hash(i)*w,y=hash(i+423)*h
-            c.moveTo(x,y)
-            c.lineTo(x-u*.006,y+u*.016)
-        }
-        c.stroke()
     }
 }
 function radial(c,x,y,r,color,strength) {
