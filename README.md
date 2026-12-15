@@ -1,6 +1,8 @@
 # Coinpaper Live
 
-**BTC · ETH · SOL** in your Omarchy bar, with five live wallpapers. Choose a different asset, scene and motion setting for each display.
+Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
+
+**0.8.0** · [Release notes](https://github.com/Dusec82/omarchy-coinpaper/releases/tag/v0.8.0) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md)
 
@@ -16,7 +18,13 @@ omarchy plugin add https://github.com/Dusec82/omarchy-coinpaper.git --enable
 
 Choose a bar section if prompted. Click the asset symbol on the bar, pick a scene and select **Apply Coinpaper Live theme**. This changes your system palette and wallpaper. The price updater runs inside the plugin. No API key, account or separate service is required.
 
-**Already installed?** Use `omarchy plugin update org.dusec.coinpaper` for a Git installation. If the add command reports a shell timeout after cloning, wait for the shell to respond and run `omarchy plugin list --json`. If Coinpaper is listed but disabled, run `omarchy plugin enable org.dusec.coinpaper`. If it is already enabled, no further action is needed.
+**Upgrading from 0.4.0?** For a Git installation, run the command below once. Your existing preferences become the defaults for new displays. Open the bar menu to check for **v0.8.0**. If the old menu is still visible, run `omarchy restart shell`.
+
+```bash
+omarchy plugin update org.dusec.coinpaper
+```
+
+**Troubleshooting.** If the add command reports a shell timeout after cloning, wait for the shell to respond and run `omarchy plugin list --json`. If Coinpaper is listed but disabled, run `omarchy plugin enable org.dusec.coinpaper`. If it is already enabled, no further action is needed.
 
 ## Screenshots
 
@@ -74,11 +82,22 @@ If requests fail, the last valid snapshot keeps its source label. Data older tha
 
 Starting with 0.8.0, the enabled plugin checks GitHub Releases once every 24 hours across all displays, regardless of the active theme or price refresh settings. The request sends no city, display or asset settings. A dot beside the price signals a newer stable release. Open the menu to see the installed version, read **What’s new** or choose **Update**. Omarchy shows the changes in a terminal and asks for confirmation. It updates the Git checkout to the default branch of its origin, which may be ahead of the release tag.
 
-Run `omarchy plugin update org.dusec.coinpaper` for a manual update. Users who installed an older version with `omarchy plugin add` need to do this once after 0.8.0 ships. If the menu still shows the old version, run `omarchy restart shell`.
+Run `omarchy plugin update org.dusec.coinpaper` for a manual update. If the menu still shows the old version, run `omarchy restart shell`.
 
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в [0.8.0](https://github.com/Dusec82/omarchy-coinpaper/releases/tag/v0.8.0)**
+
+- На каждом мониторе можно выбрать свой актив, оформление и анимацию.
+- В Landscape положение Солнца и Луны зависит от выбранного города. Времена года меняют цвет леса и снежный покров.
+- Если Coinbase недоступна, плагин запрашивает данные у Kraken или Bitstamp. Название биржи видно внизу экрана.
+- Меню показывает установленную версию и сообщает о новых релизах.
+
+Язык меню следует настройкам Omarchy. Доступны русский и английский. Для остальных языков используется английский.
+
+**Переход с 0.4.0.** Если вы установили плагин через `omarchy plugin add`, выполните `omarchy plugin update org.dusec.coinpaper`. Прежние настройки станут общими для новых экранов. Проверьте, что в меню появилась версия **v0.8.0**. Если меню осталось прежним, выполните `omarchy restart shell`.
 
 ### Установка
 
@@ -128,7 +147,7 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 Начиная с 0.8.0 включённый плагин раз в сутки проверяет GitHub Releases независимо от выбранной темы и настроек котировок. Проверка общая для всех экранов. Город, настройки экранов и выбранные активы в запрос не попадают. Точка рядом с ценой означает, что появилась новая стабильная версия. В меню видна установленная версия. **Что нового** открывает описание релиза, а **Обновить** запускает Omarchy в терминале. Там можно посмотреть изменения и подтвердить установку. Omarchy получает последнюю версию из основной ветки исходного Git-репозитория. Она может быть новее тега релиза.
 
-Для ручного обновления выполните `omarchy plugin update org.dusec.coinpaper`. Если вы установили предыдущую версию через `omarchy plugin add`, после выхода 0.8.0 один раз обновитесь вручную. Если в меню осталась старая версия, выполните `omarchy restart shell`.
+Для ручного обновления выполните `omarchy plugin update org.dusec.coinpaper`. Если в меню осталась старая версия, выполните `omarchy restart shell`.
 
 Перед удалением выберите другую тему Omarchy, затем выполните `omarchy plugin remove org.dusec.coinpaper`. Настройки, кеш и копия темы останутся на компьютере.
 

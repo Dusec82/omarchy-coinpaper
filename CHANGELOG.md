@@ -2,7 +2,7 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.8.0 — Unreleased
+## 0.8.0 — 2026-12-15
 
 - Added a daily check for stable GitHub releases regardless of the active theme. All displays share the result.
 - Added a bar indicator, installed version, release notes and an interactive Omarchy update action.
