@@ -88,7 +88,7 @@ Item {
     function syncScene() {
         if (!ready || suspended || changing || !quote) return
         if (displayed === mode && displayedSymbol === quote.symbol
-                && front.snapshot.exchange === quote.exchange) {
+                && front.snapshot.period === quote.period && front.snapshot.exchange === quote.exchange) {
             front.snapshot = quote
             return
         }

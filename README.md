@@ -55,7 +55,7 @@ Click the symbol and USD price to open the menu for that display. Choose BTC, ET
 | Aurora | A glowing price line, opening reference, green HIGH and red LOW markers with local times. |
 | Landscape | The ridge follows price. The beacon is green for a gain, red for a loss and white for a flat period. |
 | Zen | Price, percentage change and a fine gold line. |
-| Terminal | 15-minute candles, volume in the base asset and intraperiod extremes. |
+| Terminal | Candles, volume in the base asset and intraperiod extremes. |
 | Blueprint | A drafting grid with a crosshair at the latest price. |
 
 **Multiple displays.** Select a connector such as HDMI-A-1 to edit another display. **All** applies only the setting you change to every connected screen. Each bar keeps its own price. The selector hides with one display. Existing settings are the defaults for new screens. Preferences follow make, model and serial number. When a serial is missing, keep identical monitors on the same ports. City, price refresh and the pause policy are shared.
@@ -72,9 +72,11 @@ City search and sky calculations work offline. No automatic location lookup is p
 
 ### Prices and privacy
 
-While the theme and refresh are active, each asset in use gets one shared feed. It fetches on first use and then once a minute. Requests go to Coinbase Exchange, then Kraken and Bitstamp if necessary. Only the pair and candle request parameters are needed. The plugin does not send city or monitor settings to the exchanges. The label at the bottom identifies the exchange behind the displayed data.
+While the theme and refresh are active, each asset and range combination in use gets one shared feed. It fetches on first use and then once a minute. Requests go to Coinbase Exchange, then Kraken and Bitstamp if necessary. Only the pair and candle request parameters are needed. The plugin does not send city or monitor settings to the exchanges. The label at the bottom identifies the exchange behind the displayed data.
 
-Each snapshot uses 288 consecutive five-minute USD candles from one venue. The latest can be partial. Change is measured from the first open to the last close, covering 23 h 55 min to 24 h. Line charts sample opening and closing values. Terminal groups candles by local quarter-hour, retaining intraperiod highs and lows. Edge buckets may be partial. Prices may differ across exchanges.
+Choose **1H**, **24H** (default), **7D** or **30D** per display. The source candles span one minute, five minutes, one hour or six hours respectively (four hours for 30D on Kraken). Terminal groups them into 1-minute, 15-minute, 2-hour or 12-hour candles. Each chart uses one exchange. Change runs from the first open to the last close. The newest candle may be partial, shortening the window by up to one source interval.
+
+**Bar quote color** applies across displays. Choose Off, Symbol or Full quote (default). Each screen uses its own range to show gains in green and losses in red. Flat quotes stay neutral. Paused, offline or stale quotes are dimmed.
 
 If requests fail, the last valid snapshot keeps its source label. Data older than 15 minutes is flagged. While fetching a new pair without cache, the old chart keeps its original label. If no data is available, the static wallpaper is shown.
 
@@ -118,7 +120,7 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 | Aurora | Северное сияние, график со свечением, цена в начале периода, зелёная метка HIGH и красная LOW с местным временем. |
 | Landscape | График образует горный хребет. Маяк зелёный при росте, красный при падении и белый при нулевом изменении. |
 | Zen | Цена, изменение за сутки и тонкая золотая линия. |
-| Terminal | 15-минутные свечи, объём в единицах актива и экстремумы внутри интервалов. |
+| Terminal | Свечи, объём в единицах актива и экстремумы внутри интервалов. |
 | Blueprint | Чертёжная сетка и прицел на последней точке графика. |
 
 [Галерея](#screenshots) показывает сцены на тестовых котировках, включая четыре сезона в Москве и два независимых экрана.
@@ -137,9 +139,11 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 ### Котировки и приватность
 
-При активной теме и включённых обновлениях плагин запрашивает каждый используемый актив при первом выборе и затем раз в минуту. Экраны с одной валютой используют общие данные. Сначала опрашивается Coinbase Exchange, при ошибке — Kraken, затем Bitstamp. Город и параметры мониторов биржам не передаются. Источник показанных данных указан внизу обоев.
+При активной теме и включённых обновлениях плагин запрашивает каждый используемый актив при первом выборе и затем раз в минуту. Экраны с одинаковым активом и диапазоном используют общие данные. Сначала опрашивается Coinbase Exchange, при ошибке — Kraken, затем Bitstamp. Город и параметры мониторов биржам не передаются. Источник показанных данных указан внизу обоев.
 
-Весь график строится по 288 последовательным пятиминутным свечам одной биржи в USD. Последняя свеча может быть неполной. Изменение считается от открытия первой свечи до текущего закрытия последней за период от 23 ч 55 мин до 24 ч. Линейные графики используют первую цену открытия и цены закрытия. Terminal объединяет свечи по местным четвертям часа и учитывает экстремумы внутри интервалов. Крайние интервалы могут быть неполными. Цены разных бирж могут отличаться.
+Для каждого экрана можно выбрать **1H**, **24H** (по умолчанию), **7D** или **30D**. Шаг исходных свечей составляет соответственно минуту, пять минут, час или шесть часов (четыре часа для 30D на Kraken). В Terminal шаг составляет минуту, 15 минут, 2 часа или 12 часов. График строится по данным одной биржи. Изменение считается от открытия первой свечи до текущей цены. Последняя свеча может быть неполной, поэтому диапазон иногда короче на часть одного интервала.
+
+**Цвет котировки на панели** задаётся для всех экранов. Можно отключить окраску, выделить только символ или всю строку (по умолчанию). Рост за выбранный на экране период отмечен зелёным, падение красным. При нулевом изменении цвет нейтральный. При паузе, потере связи или устаревании данных котировка приглушается.
 
 При сбое сохраняются последние данные с названием биржи. Через 15 минут появляется отметка об устаревании. Пока загружается новая пара без кеша, прежний график сохраняет свою подпись. Если данных нет, виден статичный фон.
 

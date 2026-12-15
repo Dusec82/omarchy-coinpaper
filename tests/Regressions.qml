@@ -78,14 +78,19 @@ FeedState {
         const tv = {name:"HDMI-A-1",make:"B",model:"TV",serial:"123"}
         screens.restoreDisplays({symbol:"BTC",mode:"Landscape",animate:true})
         screens.outputs = [panel,tv]
-        check(screens.usedSymbols.join()==="BTC","one subscription for two displays")
+        check(screens.usedKeys.join()==="BTC:24H","one subscription for two displays")
+        screens.configure(tv.name,"period","7D")
+        check(screens.usedKeys.join()==="BTC:24H,BTC:7D","independent ranges")
+        screens.configure("*","period","1H")
+        check(screens.usedKeys.join()==="BTC:1H","shared hourly feed")
+        screens.configure("*","period","24H")
         screens.configure(tv.name,"symbol","SOL")
         screens.configure(tv.name,"mode","Aurora")
         screens.configure(panel.name,"animate",false)
-        check(screens.usedSymbols.join()==="BTC,SOL","second feed")
+        check(screens.usedKeys.join()==="BTC:24H,SOL:24H","second feed")
         const saved = JSON.parse(JSON.stringify(screens.overrides))
         screens.outputs = [panel]
-        check(screens.usedSymbols.join()==="BTC","last subscriber disconnected")
+        check(screens.usedKeys.join()==="BTC:24H","last subscriber disconnected")
         screens.configure("*","symbol","ETH")
         screens.outputs = [Object.assign({},tv,{name:"DP-4"}),panel]
         check(screens.display("DP-4").symbol==="SOL","restore by serial on another port")
@@ -93,15 +98,15 @@ FeedState {
         screens.restoreDisplays({mode:"Landscape",displays:saved})
         check(screens.display("DP-4").mode==="Aurora" && !screens.display(panel.name).animate,"reload")
         screens.configure("*","mode","Zen")
-        check(screens.displays.every(d=>d.mode==="Zen") && screens.usedSymbols.length===2,"apply one field")
+        check(screens.displays.every(d=>d.mode==="Zen") && screens.usedKeys.length===2,"apply one field")
         screens.outputs = [panel,Object.assign({},panel,{name:"DP-2"})]
         screens.configure("DP-2","symbol","SOL")
         screens.configure(panel.name,"symbol","INVALID")
         check(screens.display(panel.name).symbol==="BTC","identical models without serial")
         screens.outputs = []
-        check(screens.usedSymbols.length===0,"sleep")
+        check(screens.usedKeys.length===0,"sleep")
         screens.outputs = [panel]
-        check(screens.usedSymbols.join()==="BTC","wake")
+        check(screens.usedKeys.join()==="BTC:24H","wake")
     }
     function run(): bool {
         checkDisplays()

@@ -18,7 +18,7 @@ BarWidget {
     readonly property string updateLabel: updateTag ? strings.t("available").arg(updateTag) : ""
     readonly property var displays: live ? live.displays : []
     readonly property var localDisplay: live && card.popupScreen ? live.display(card.popupScreen.name) : null
-    readonly property var localFeed: localDisplay ? live.feeds[localDisplay.symbol] : null
+    readonly property var localFeed: localDisplay ? live.feeds[live.feedKey(localDisplay)] : null
     property string selection: ""
     readonly property bool allDisplays: displays.length > 1 && selection === "*"
     readonly property var targetDisplay: live && selection && !allDisplays ? live.display(selection) || localDisplay : localDisplay
@@ -35,7 +35,15 @@ BarWidget {
     readonly property string asset: common("symbol") || ""
     readonly property string scene: common("mode") || ""
     readonly property var motionSetting: common("animate")
-    readonly property var targetFeed: live && asset ? live.feeds[asset] : null
+    readonly property string period: common("period") || ""
+    readonly property var targetFeed: live && asset && period ? live.feeds[live.feedKey(targetDisplay)] : null
+    readonly property var localQuote: localFeed ? localFeed.selectedQuote : null
+    readonly property string tintMode: live ? live.quoteColor : "off"
+    readonly property color trendColor: {
+        if (!applied || !localQuote || feedStatus || !localQuote.change || tintMode === "off")
+            return button.foreground
+        return localQuote.change > 0 ? live.gainColor : Commons.Color.urgent
+    }
     function status(channel) {
         if (!applied || !channel) return ""
         if (!live.refresh) return strings.t(channel.selectedQuote ? "paused" : "empty")
@@ -62,9 +70,36 @@ BarWidget {
         bar: root.bar
         text: root.localFeed ? root.localFeed.barLabel : "…"
         textRotation: vertical ? (bar.position === "left" ? -90 : 90) : 0
-        fixedHeight: vertical ? Math.ceil(labelWidth + scaledVerticalPadding*2) : -1
+        labelVisible: false
+        fixedWidth: vertical ? -1 : Math.ceil(quoteRow.implicitWidth + scaledHorizontalMargin*2)
+        fixedHeight: vertical ? Math.ceil(quoteRow.implicitWidth + scaledVerticalPadding*2) : -1
+        FontMetrics { id: metrics; font: glyph.font }
+        Row {
+            id: quoteRow
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: button.vertical ? 0
+                : (metrics.descent - metrics.ascent + metrics.tightBoundingRect("0").height) / 2
+            rotation: button.textRotation
+            scale: button.pressScale
+            Text {
+                id: glyph
+                text: button.text.split(" ")[0]
+                font.family: button.fontFamily
+                font.pixelSize: button.fontSize
+                renderType: Text.NativeRendering
+                color: root.trendColor
+                Behavior on color { ColorAnimation { duration: Style.duration(350) } }
+            }
+            Text {
+                text: button.text.slice(glyph.text.length)
+                font: glyph.font
+                renderType: Text.NativeRendering
+                color: root.tintMode === "full" ? root.trendColor : button.foreground
+                Behavior on color { ColorAnimation { duration: Style.duration(350) } }
+            }
+        }
         dimmed: !root.applied || root.feedStatus.length > 0
-        tooltipText: "Coinpaper Live" + (root.localDisplay ? " · " + root.localDisplay.symbol + " · " + root.localDisplay.mode : "")
+        tooltipText: "Coinpaper Live" + (root.localDisplay ? " · " + root.localDisplay.symbol + " · " + root.localDisplay.mode + " · " + root.localDisplay.period : "")
                      + (root.updateLabel ? "\n" + root.updateLabel : "")
                      + (root.feedStatus ? "\n" + root.feedStatus : "")
                      + (root.applied ? "\n" + strings.t("next") : "")
@@ -110,6 +145,42 @@ BarWidget {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: action.clicked()
+        }
+    }
+    component Choices: Row {
+        id: choices
+        required property var values
+        required property string selected
+        property bool translated: false
+        signal picked(string value)
+        width: menu.width
+        spacing: Style.space(4)
+        Repeater {
+            model: choices.values
+            Rectangle {
+                id: choice
+                required property string modelData
+                readonly property bool chosen: choices.selected === modelData
+                width: (choices.width - choices.spacing * (choices.values.length-1)) / choices.values.length
+                height: Style.space(30)
+                radius: Style.space(6)
+                color: chosen ? Qt.alpha(root.highlight,.19) : Qt.alpha(root.ink, hit.containsMouse ? .12 : .05)
+                border.color: chosen ? Qt.alpha(root.highlight,.5) : "transparent"
+                Caption {
+                    anchors.centerIn: parent
+                    width: parent.width - Style.space(4)
+                    horizontalAlignment: Text.AlignHCenter
+                    text: choices.translated ? strings.t(choice.modelData) : choice.modelData
+                    color: choice.chosen ? root.highlight : root.ink
+                }
+                MouseArea {
+                    id: hit
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: choices.picked(choice.modelData)
+                }
+            }
         }
     }
     component Option: Rectangle {
@@ -300,6 +371,11 @@ BarWidget {
                         }
                     }
                 }
+                Choices {
+                    values: root.live ? root.live.periods : []
+                    selected: root.period
+                    onPicked: value => root.live.configure(root.destination, "period", value)
+                }
                 Caption {
                     width: parent.width
                     leftPadding: Style.space(8)
@@ -408,6 +484,20 @@ BarWidget {
                             root.close()
                             Qt.callLater(cities.showPicker)
                         }
+                    }
+                }
+                Caption {
+                    text: strings.t("quoteColor")
+                    leftPadding: Style.space(8)
+                    topPadding: Style.space(4)
+                }
+                Choices {
+                    translated: true
+                    values: root.live ? root.live.colorModes : []
+                    selected: root.tintMode
+                    onPicked: value => {
+                        root.live.quoteColor = value
+                        root.live.save()
                     }
                 }
                 Option {

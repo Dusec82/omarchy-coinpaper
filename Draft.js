@@ -32,7 +32,7 @@ function label(c,v,x,y,high,price,at) {
     c.font = Math.round(size) + "px monospace"
     c.textAlign = "center"
     const tag = (high ? "HIGH  $" : "LOW  $") + Market.money(price,v.quote) + "  "
-              + Qt.formatDateTime(new Date(at*1000),"HH:mm")
+              + Market.extremeTime(v.quote, at)
     const half = c.measureText(tag).width/2
     const px = Math.max(v.edge+half, Math.min(v.width-v.edge-half,x))
     const offset = high ? -1 : 1
@@ -45,12 +45,12 @@ function reference(c,v,y) {
     line(c,v.edge,y,v.width-v.edge,y,"rgba(196,218,237,.43)")
     c.setLineDash([])
 }
-// Quarter-hour buckets have partial edges. Match them by timestamp and
+// Time buckets have partial edges. Match them by timestamp and
 // interpolate both grids, including the bucket sliding off the left edge.
-function candleFrame(previous, current, t, edge, span) {
+function candleFrame(previous, current, t, edge, span, bucketSize=900) {
     const old = previous && t < 1 ? previous : current
     const from = span/old.length, to = span/current.length
-    const shift = (current[0][0]-old[0][0])/900
+    const shift = (current[0][0]-old[0][0])/bucketSize
     const bars = [], positions = [], opacity = []
     function flat(time, price) { return [time,price,price,price,price,0] }
     for (let i=-shift; i<current.length; i++) {
@@ -65,7 +65,7 @@ function candleFrame(previous, current, t, edge, span) {
 }
 function terminal(c,v) {
     const q=v.quote, h=v.height, w=v.width
-    const frame=candleFrame(v.old && v.old.candles,q.candles,v.t,v.edge,v.span)
+    const frame=candleFrame(v.old && v.old.candles,q.candles,v.t,v.edge,v.span,q.bucketSize)
     const bars=frame.bars, bw=Math.max(2,frame.dx*.57), base=h*.876
     let hi=0,lo=0,maxVolume=0
     bars.forEach((b,i) => {
@@ -87,12 +87,12 @@ function terminal(c,v) {
     c.font=Math.round(Math.max(10,v.u*.014))+"px monospace"
     c.fillStyle="#778d9b"
     c.textAlign="center"
-    const period=v.portrait ? 6 : 3
+    const stride = {"1H":10, "24H":12, "7D":12, "30D":10}[q.period] * (v.portrait ? 2 : 1)
     for (let i=1;i<bars.length-1;i++) {
         const d=new Date(bars[i][0]*1000)
-        if (!d.getMinutes() && d.getHours()%period===0) {
+        if (bars[i][0] % (stride*q.bucketSize) === 0) {
             line(c,x(i),h*.31,x(i),base,grid)
-            c.fillText(Qt.formatDateTime(d,"HH:mm"),x(i),base+v.u*.031)
+            c.fillText(Qt.formatDateTime(d, Market.longPeriod(q) ? "dd.MM" : "HH:mm"),x(i),base+v.u*.031)
         }
     }
     c.setLineDash([])

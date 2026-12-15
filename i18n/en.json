@@ -1,4 +1,8 @@
 {
+  "quoteColor": "Bar quote color",
+  "off": "Off",
+  "symbol": "Symbol",
+  "full": "Full quote",
   "available": "New version available · %1",
   "notes": "What’s new",
   "update": "Update",

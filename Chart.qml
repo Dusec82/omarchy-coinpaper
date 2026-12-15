@@ -144,7 +144,7 @@ Item {
         }
         Type {
             x: view.zen ? (parent.width-width)/2 : 0
-            text: (view.zen ? view.pair + "  ·  " : "") + view.delta + "  ·  24H"
+            text: (view.zen ? view.pair + "  ·  " : "") + view.delta + "  ·  " + (view.quote ? view.quote.period : "")
             font.letterSpacing: view.u * .001
             color: view.accent
             font.pixelSize: Math.max(11, view.u*(view.zen ? .0165 : view.portrait ? .027 : .022))

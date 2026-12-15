@@ -12,32 +12,36 @@ function assets(raw) {
     return registry
 }
 
-function read(raw, now, symbol = "BTC", decimals = 0) {
+function read(raw, now, symbol = "BTC", decimals = 0, period = "24H") {
     if (!raw || raw.length > 100000) return null
     let data
     try { data = JSON.parse(raw) } catch (_) { return null }
     if (!data || !Number.isInteger(data.end) || data.end > now + 60
-        || !Array.isArray(data.bars) || data.bars.length !== 288) return null
+        || !Array.isArray(data.bars) || (data.period || "24H") !== period) return null
     // Only the original BTC cache predates the symbol field.
     if ((data.symbol === undefined ? "BTC" : data.symbol) !== symbol) return null
     // Older snapshots were exclusively from Coinbase.
     const exchange = data.exchange === undefined ? "Coinbase" : data.exchange
     if (!["Coinbase", "Kraken", "Bitstamp"].includes(exchange)) return null
+    const spec = {"1H":[60,60,60], "24H":[300,288,900], "7D":[3600,168,7200],
+                  "30D":exchange === "Kraken" ? [14400,180,43200] : [21600,120,43200]}[period]
+    if (!spec || data.bars.length !== spec[1]) return null
+    const step = spec[0], bucketSize = spec[2]
     const bars = data.bars, rows = [], candles = []
     for (let i = 0; i < bars.length; ++i) {
         const b = bars[i]
         if (!Array.isArray(b) || b.length !== 6 || !b.every(Number.isFinite)
-            || !Number.isInteger(b[0]) || b[0] <= 0 || b[0] % 300
-            || (i && b[0] !== bars[i-1][0] + 300)
+            || !Number.isInteger(b[0]) || b[0] <= 0 || b[0] % step
+            || (i && b[0] !== bars[i-1][0] + step)
             || b[1] <= 0 || b[2] >= 1e10 || b[1] > Math.min(b[3], b[4])
             || b[2] < Math.max(b[3], b[4]) || b[5] < 0 || b[5] >= 1e10) return null
         if (!i) rows.push([b[0], b[3]])
-        const end = i === bars.length-1 ? data.end : b[0]+300
-        if (end < b[0] || end > b[0]+300) return null
+        const end = i === bars.length-1 ? data.end : b[0]+step
+        if (end < b[0] || end > b[0]+step) return null
         if (end === b[0]) rows.pop()
         rows.push([end, b[4]])
-        // Group by wall-clock quarters, keeping both partial edge buckets.
-        const bucket = Math.floor(b[0] / 900) * 900
+        // Group by UTC intervals, keeping both partial edge buckets.
+        const bucket = Math.floor(b[0] / bucketSize) * bucketSize
         let c = candles[candles.length-1]
         if (!c || c[0] !== bucket) candles.push([bucket, ...b.slice(1)])
         else {
@@ -54,13 +58,13 @@ function read(raw, now, symbol = "BTC", decimals = 0) {
     }
     const last = data.end
     const span = last - rows[0][0]
-    if (span < 85500 || span > 86400) return null
+    if (span < (bars.length-1)*step || span > bars.length*step) return null
     const price = rows[rows.length-1][1]
     const high = rows[hi][1], low = rows[lo][1]
     const range = Math.max(high - low, 0.001 * price)
     const points = rows.map(p => [(p[0] - rows[0][0]) / span,
                                    0.5 + ((high + low) / 2 - p[1]) / range])
-    return {symbol, exchange, decimals, candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
+    return {symbol, period, bucketSize, exchange, decimals, candles, baseline: rows[0][1], points, price, high, low, hi, lo, end: last, span,
             highAt: rows[hi][0], lowAt: rows[lo][0],
             change: (price / rows[0][1] - 1) * 100}
 }
@@ -68,7 +72,7 @@ function read(raw, now, symbol = "BTC", decimals = 0) {
 // Match shared timestamps. Trim the outgoing tail at the new left edge
 // and grow incoming samples from the previous tip, without shifting peaks.
 function tween(a, b) {
-    if (!a || a.symbol !== b.symbol || b.end - a.end > 1800) return null
+    if (!a || a.symbol !== b.symbol || a.period !== b.period || b.end - a.end > 1800) return null
     const left = Math.min(1, Math.max(0, (b.end - b.span - a.end + a.span) / a.span))
     const times = [left, 1]
     for (const p of a.points) if (p[0] > left) times.push(p[0])
@@ -126,4 +130,11 @@ function smooth(points) {
         slope = nextSlope
     }
     return curve
+}
+
+function longPeriod(q) {
+    return q && (q.period === "7D" || q.period === "30D")
+}
+function extremeTime(q, at) {
+    return Qt.formatDateTime(new Date(at*1000), longPeriod(q) ? "dd.MM HH:mm" : "HH:mm")
 }

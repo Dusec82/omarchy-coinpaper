@@ -6,26 +6,31 @@ Item {
     property var assets: ({})
     readonly property var symbols: Object.keys(assets)
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
+    readonly property var periods: ["1H", "24H", "7D", "30D"]
+    readonly property var colorModes: ["off", "symbol", "full"]
+    property string quoteColor: "full"
     property bool pauseCovered: true
     property bool sessionLocked: false
     property bool refresh: true
-    property var defaults: ({symbol:"BTC", mode:"Aurora", animate:true})
+    property var defaults: ({symbol:"BTC", period:"24H", mode:"Aurora", animate:true})
     property var overrides: ({})
     signal edited()
 
     function valid(field, value) {
         if (field === "symbol") return symbols.includes(value)
+        if (field === "period") return periods.includes(value)
         if (field === "mode") return modes.includes(value)
         return field === "animate" && typeof value === "boolean"
     }
     function clean(raw) {
         const result = {}
-        for (const field of ["symbol", "mode", "animate"])
+        for (const field of ["symbol", "period", "mode", "animate"])
             if (raw && valid(field, raw[field])) result[field] = raw[field]
         return result
     }
     function restoreDisplays(cfg) {
-        defaults = Object.assign({symbol:"BTC", mode:"Aurora", animate:true}, clean(cfg))
+        quoteColor = colorModes.includes(cfg.quoteColor) ? cfg.quoteColor : "full"
+        defaults = Object.assign({symbol:"BTC", period:"24H", mode:"Aurora", animate:true}, clean(cfg))
         const saved = {}
         for (const key of Object.keys(cfg.displays || {}))
             if (key.startsWith("device:") || key.startsWith("port:"))
@@ -42,7 +47,14 @@ Item {
         const key = keyFor(output)
         return Object.assign({key, name:output.name, model:output.model}, defaults, overrides[key] || {})
     })
-    readonly property var usedSymbols: symbols.filter(symbol => displays.some(d => d.symbol === symbol))
+    function feedKey(d) { return d.symbol + ":" + d.period }
+    readonly property var feedKeys: {
+        const keys = []
+        for (const symbol of symbols)
+            for (const period of periods) keys.push(symbol + ":" + period)
+        return keys
+    }
+    readonly property var usedKeys: feedKeys.filter(key => displays.some(d => feedKey(d) === key))
     function display(name) {
         return displays.find(d => d.name === name)
     }

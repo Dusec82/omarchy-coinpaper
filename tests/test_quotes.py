@@ -153,3 +153,47 @@ class FeedTest(unittest.TestCase):
                 patch.object(quotes, "request_json", side_effect=TimeoutError()) as fetch:
             quotes.main()
             self.assertEqual(fetch.call_count, 1)
+
+    def test_windows_and_independent_caches(self):
+        with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
+                patch.object(quotes, "active", return_value=True), \
+                patch("scripts.quotes.time.time", return_value=self.now), \
+                patch("scripts.quotes.request_json") as fetch, \
+                patch("sys.stdout", new_callable=io.StringIO):
+            for period, (step, count) in quotes.WINDOWS.items():
+                last = self.now // step * step
+                rows = [[last-i*step, 1, 5, 2, 4, 8] for i in range(count)]
+                fetch.return_value = rows
+                quotes.main("BTC", period)
+                self.assertIn(f"granularity={step}&", fetch.call_args.args[0])
+                suffix = "" if period == "24H" else "-" + period.lower()
+                path = quotes.CACHE / f"btc{suffix}.json"
+                self.assertEqual(quotes.read_cache(path, "BTC", period)["bars"], rows[::-1])
+                self.assertIsNone(quotes.read_cache(path, "BTC", "bad"))
+                with self.assertRaises(ValueError):
+                    quotes.snapshot(rows[:-1], self.now, period)
+            self.assertEqual(len(list(quotes.CACHE.glob("*.json"))), 4)
+            with self.assertRaises(ValueError):
+                quotes.main("BTC", "1M")
+
+    def test_incremental_refresh_replaces_partial_bucket(self):
+        cached = quotes.snapshot(self.rows, self.now)
+        latest = self.rows[-1][0]
+        recent = [[latest,1,6,2,6,10], [latest+300,2,7,6,3,5]]
+        with patch.object(quotes, "request_json", return_value=recent) as fetch:
+            now = self.now + 300
+            rows = quotes.candles("Coinbase", "BTC", now, "24H", cached)
+            self.assertIn(f"start={latest}&", fetch.call_args.args[0])
+            self.assertEqual(quotes.snapshot(rows, now)["bars"], self.rows[1:-1]+recent)
+            cached["exchange"] = "Kraken"
+            fetch.return_value = self.rows
+            self.assertEqual(quotes.candles("Coinbase", "BTC", now, "24H", cached), self.rows)
+
+    def test_kraken_month(self):
+        step, count = quotes.window("30D", "Kraken")
+        self.assertEqual((step, count), (14400, 180))
+        last = self.now // step * step
+        rows = [[last-i*step, 1, 5, 2, 4, 8] for i in range(count)]
+        self.assertEqual(quotes.snapshot(rows, self.now, "30D", "Kraken")["bars"], rows[::-1])
+        with self.assertRaises(ValueError):
+            quotes.snapshot(rows, self.now, "30D", "Coinbase")

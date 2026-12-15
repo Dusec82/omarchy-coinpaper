@@ -2,6 +2,11 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.0 — Unreleased
+
+- Added 1H, 24H, 7D and 30D ranges per display across all five scenes. Matching screens share a feed and cache. Coinbase can refresh just the latest candles.
+- Added three bar color modes. The full quote follows the local trend by default, with symbol-only and neutral alternatives.
+
 ## 0.8.0 — 2026-12-15
 
 - Added a daily check for stable GitHub releases regardless of the active theme. All displays share the result.

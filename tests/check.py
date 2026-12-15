@@ -11,19 +11,20 @@ from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QSignalSpy, QTest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from scripts.quotes import snapshot
+from scripts.quotes import snapshot, window
 
-def fixture(trend):
+def fixture(trend, period="24H", exchange="Coinbase"):
+    step, count = window(period, exchange)
     rng = random.Random(147)
-    end = int(time.time()) // 300 * 300 - 300
+    end = int(time.time()) // step * step - step
     price = 48000
     rows = []
-    for i in range(288):
+    for i in range(count):
         close = price + trend + rng.gauss(0, 76)
-        rows.append([end-(287-i)*300, min(price,close)-rng.random()*60,
+        rows.append([end-(count-1-i)*step, min(price,close)-rng.random()*60,
                      max(price,close)+rng.random()*60,price,close,rng.random()**3*40+2])
         price = close
-    return json.dumps(snapshot(rows[::-1], end+300))
+    return json.dumps(dict(snapshot(rows[::-1], end+step, period, exchange), period=period, exchange=exchange))
 
 app = QGuiApplication([])
 w = QQuickView()
@@ -84,6 +85,20 @@ for exchange in ("Kraken", "Bitstamp", "Coinbase"):
     grab("source-"+exchange)
 root.setProperty("motion", False)
 modes=["Aurora","Landscape","Zen","Terminal","Blueprint"]
+for period, exchange in (("1H","Coinbase"), ("7D","Bitstamp"), ("30D","Kraken"), ("30D","Coinbase")):
+    root.setProperty("motion", True)
+    root.setProperty("period",period)
+    root.setProperty("inputRows",fixture(4,period,exchange))
+    assert root.property("valid") and root.property("changing")
+    assert wait_until(lambda: not root.property("changing"))
+    root.setProperty("motion", False)
+    for mode in modes:
+        root.setProperty("mode",mode)
+        grab(mode+"-"+period+"-"+exchange)
+    root.setProperty("mode","Aurora")
+root.setProperty("period","24H")
+root.setProperty("inputRows",fixture(8))
+
 for direction,trend in [("",8),("-down",-10)]:
     root.setProperty("inputRows",fixture(trend))
     for mode in modes:

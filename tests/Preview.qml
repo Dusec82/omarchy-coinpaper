@@ -7,11 +7,12 @@ Stage {
     id: preview
     width: 1536
     height: 864
+    property string period: "24H"
     property string inputRows
     property string inputAssets
     property string symbol: "BTC"
     readonly property var catalog: inputAssets ? Market.assets(inputAssets) : ({})
-    onInputRowsChanged: quote = Market.read(inputRows,Date.now()/1000,symbol,catalog[symbol].decimals)
+    onInputRowsChanged: quote = Market.read(inputRows,Date.now()/1000,symbol,catalog[symbol].decimals,period)
     readonly property string formatted: quote ? Market.money(quote.price,quote) : ""
     readonly property string sceneSymbol: front.item && front.item.quote ? front.item.quote.symbol : ""
     readonly property var clock: Sky.position(now, width/height, city)

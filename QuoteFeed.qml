@@ -1,16 +1,17 @@
 import QtQuick
 import Quickshell.Io
 
-// One stable worker per asset. Multiple screens can subscribe to it.
+// One stable worker per asset and period. Multiple screens can subscribe to it.
 FeedState {
     id: channel
     required property var backend
     required property string modelData
-    symbol: modelData
+    symbol: modelData.split(":")[0]
+    period: modelData.split(":")[1]
     assets: backend.assets
     refresh: backend.refresh
     readonly property bool needed: backend.initialized && backend.activeTheme
-                                   && backend.usedSymbols.includes(symbol)
+                                   && backend.usedKeys.includes(modelData)
     readonly property bool polling: needed && refresh
     property bool failed: false
     property int generation: 0
@@ -27,7 +28,8 @@ FeedState {
             quote = null
             return
         }
-        cache.path = backend.home + "/.local/state/coinpaper-live/" + symbol.toLowerCase() + ".json"
+        cache.path = backend.home + "/.local/state/coinpaper-live/" + symbol.toLowerCase()
+                     + (period === "24H" ? "" : "-" + period.toLowerCase()) + ".json"
         restoreQuote(cache.text())
     }
     onPollingChanged: {
@@ -40,7 +42,7 @@ FeedState {
     function update() {
         if (!polling || feed.busy) return
         feed.requestId = generation
-        feed.command = ["timeout", "20s", "python3", backend.scripts + "quotes.py", symbol]
+        feed.command = ["timeout", "20s", "python3", backend.scripts + "quotes.py", symbol, period]
         feed.busy = true
         feed.running = true
     }

@@ -268,7 +268,7 @@ Item {
         readonly property real gap: Math.max(10, view.unit*.016)
         readonly property real size: Math.max(10,view.unit*(view.portrait ? .019 : .015))
         readonly property string stamp: record
-            ? Qt.formatDateTime(new Date((high ? record.highAt : record.lowAt)*1000),"HH:mm") : ""
+            ? Market.extremeTime(record, high ? record.highAt : record.lowAt) : ""
         z: 3
         width: Math.max(meta.width,value.width)
         height: meta.height+value.height+view.unit*.001
@@ -428,7 +428,7 @@ Item {
         text: {
             if (!view.current) return ""
             const n = view.current.change
-            return (n < 0 ? "−" : "+") + Math.abs(n).toFixed(2) + "%  ·  24H"
+            return (n < 0 ? "−" : "+") + Math.abs(n).toFixed(2) + "%  ·  " + view.current.period
         }
     }
 }

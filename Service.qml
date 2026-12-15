@@ -105,7 +105,7 @@ DisplayState {
         }
     }
     function save() {
-        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, pauseCovered, displays:overrides})) + "\n")
+        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, quoteColor, pauseCovered, displays:overrides})) + "\n")
     }
     function activate() {
         if (activating || activeTheme) return
@@ -131,13 +131,23 @@ DisplayState {
         if (activeTheme && pauseCovered) geometryRefresh.restart()
     }
     onPauseCoveredChanged: if (activeTheme && pauseCovered) geometryRefresh.restart()
+    property color gainColor: "#62d49a"
+    FileView {
+        path: service.home + "/.local/state/omarchy/current/theme/colors.toml"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const green = text().match(/^\s*(?:green|color2)\s*=\s*["'](#[0-9a-f]{6})["']/mi)
+            service.gainColor = green ? green[1] : "#62d49a"
+        }
+    }
     property var feeds: ({})
     Repeater {
-        model: service.symbols
+        model: service.feedKeys
         delegate: QuoteFeed { backend: service }
         onItemAdded: (index, item) => {
             const next = Object.assign({}, service.feeds)
-            next[item.symbol] = item
+            next[item.modelData] = item
             service.feeds = next
         }
     }
@@ -150,8 +160,8 @@ DisplayState {
             // Pure resizes may have no dedicated Hyprland event. Reconcile
             // geometry on the existing minute tick, even with quotes paused.
             if (service.pauseCovered) geometryRefresh.restart()
-            for (const symbol of service.usedSymbols) {
-                const channel = service.feeds[symbol]
+            for (const key of service.usedKeys) {
+                const channel = service.feeds[key]
                 if (channel) channel.update()
             }
         }
@@ -186,7 +196,7 @@ DisplayState {
             required property var modelData
             screen: modelData
             readonly property var profile: service.display(modelData.name)
-            readonly property var channel: profile ? service.feeds[profile.symbol] : null
+            readonly property var channel: profile ? service.feeds[service.feedKey(profile)] : null
             readonly property var current: channel ? channel.selectedQuote : null
             // Preserve the last correctly labelled scene during a cold fetch.
             property var previous: null
