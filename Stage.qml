@@ -30,12 +30,12 @@ Item {
     // Soften the entire wallpaper before blending, then resolve the new scene.
     // The effect and its textures exist only while the transition is running.
     readonly property real softness: changing && refocus
-        ? ease(elapsed/250) * ease((fade.duration-elapsed)/400) : 0
+        ? ease(elapsed/750) * ease((fade.duration-elapsed)/850) : 0
     layer.enabled: changing && refocus
     layer.effect: MultiEffect {
         autoPaddingEnabled: false
         blurEnabled: true
-        blurMax: 16
+        blurMax: 48
         blur: stage.softness
     }
 
@@ -44,7 +44,7 @@ Item {
         property string name: ""
         // The outgoing scene stays opaque, including during rapid switching.
         opacity: z === 0 ? 1 : stage.refocus
-            ? stage.ease((stage.elapsed-220)/260) : stage.elapsed/fade.duration
+            ? stage.ease((stage.elapsed-650)/600) : stage.elapsed/fade.duration
         // A fading scene keeps its own instrument, price and chart together.
         property var snapshot: null
         active: false
@@ -95,7 +95,7 @@ Item {
         property: "elapsed"
         from: 0; to: duration
         easing.type: stage.refocus ? Easing.Linear : Easing.InOutSine
-        duration: stage.refocus ? 850 : 820
+        duration: stage.refocus ? 2000 : 820
         onFinished: stage.finish(incoming)
     }
     function finish(incoming) {
