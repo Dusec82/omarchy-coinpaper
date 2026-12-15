@@ -2,7 +2,12 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.7.2 — Unreleased
+## 0.8.0 — Unreleased
+
+- Added an optional daily check for stable GitHub releases while the theme is active. All displays share the result.
+- Added a bar indicator, installed version, release notes and an interactive Omarchy update action.
+
+## 0.7.2
 
 - Consolidated installation around the standard Omarchy plugin command.
 - Made first-run theme copying retryable after an interruption. Existing user themes are preserved.

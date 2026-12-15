@@ -1,4 +1,8 @@
 {
+  "available": "New version available · %1",
+  "notes": "What’s new",
+  "update": "Update",
+  "checks": "Check for updates",
   "stale": "STALE DATA",
   "activate": "Apply Coinpaper Live theme",
   "error": "Could not apply theme",

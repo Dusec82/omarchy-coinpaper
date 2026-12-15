@@ -72,6 +72,10 @@ If requests fail, the last valid snapshot keeps its source label. Data older tha
 
 ### Update and removal
 
+Starting with 0.8.0, **Check for updates** is on by default. While the theme is active, all displays share one GitHub Releases check per 24 hours, independent of price refresh. The request sends no city, display or asset settings. A dot beside the price signals a newer stable release. Open the menu to see the installed version, read **What’s new** or choose **Update**. Omarchy shows the changes in a terminal and asks for confirmation. It updates the Git checkout to the default branch of its origin, which may be ahead of the release tag.
+
+On earlier versions installed with `omarchy plugin add`, run the command below once to get notifications after 0.8.0 ships.
+
 Run `omarchy plugin update org.dusec.coinpaper` to update. Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
@@ -122,6 +126,10 @@ Run `omarchy plugin update org.dusec.coinpaper` to update. Before removal, switc
 
 ### Обновление и удаление
 
+Начиная с 0.8.0 переключатель **Проверять обновления** включён по умолчанию. При активной теме плагин проверяет GitHub Releases раз в сутки для всех экранов, независимо от обновления котировок. Город, настройки экранов и выбранные активы в запрос не попадают. Точка рядом с ценой означает, что появилась новая стабильная версия. В меню видна установленная версия. **Что нового** открывает описание релиза, а **Обновить** запускает Omarchy в терминале. Там можно посмотреть изменения и подтвердить установку. Omarchy получает последнюю версию из основной ветки исходного Git-репозитория. Она может быть новее тега релиза.
+
+Если вы установили предыдущую версию через `omarchy plugin add`, после выхода 0.8.0 один раз обновитесь вручную.
+
 Для обновления выполните `omarchy plugin update org.dusec.coinpaper`. Перед удалением выберите другую тему Omarchy, затем выполните `omarchy plugin remove org.dusec.coinpaper`. Настройки, кеш и копия темы останутся на компьютере.
 
 ## Local files
@@ -129,7 +137,7 @@ Run `omarchy plugin update org.dusec.coinpaper` to update. Before removal, switc
 | Path | Contents · Содержимое |
 | --- | --- |
 | `~/.config/omarchy/coinpaper-live.json` | Display preferences and city coordinates · Настройки экранов и координаты города |
-| `~/.local/state/coinpaper-live/` | Per-asset cache · Кеш котировок по активам |
+| `~/.local/state/coinpaper-live/` | Quote and release caches · Кеш котировок и проверки версий |
 | `~/.config/omarchy/themes/coinpaper-live/` | Theme copied on first activation · Копия темы при первом включении |
 
 ## Development

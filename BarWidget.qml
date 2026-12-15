@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
@@ -13,6 +14,8 @@ BarWidget {
     readonly property var live: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
     LockRelay { bar: root.bar; service: root.live }
     readonly property bool applied: !!live && live.activeTheme
+    readonly property string updateTag: live && live.checksEnabled ? live.releaseTag : ""
+    readonly property string updateLabel: updateTag ? strings.t("available").arg(updateTag) : ""
     readonly property var displays: live ? live.displays : []
     readonly property var localDisplay: live && card.popupScreen ? live.display(card.popupScreen.name) : null
     readonly property var localFeed: localDisplay ? live.feeds[localDisplay.symbol] : null
@@ -62,6 +65,7 @@ BarWidget {
         fixedHeight: vertical ? Math.ceil(labelWidth + scaledVerticalPadding*2) : -1
         dimmed: !root.applied || root.feedStatus.length > 0
         tooltipText: "Coinpaper Live" + (root.localDisplay ? " · " + root.localDisplay.symbol + " · " + root.localDisplay.mode : "")
+                     + (root.updateLabel ? "\n" + root.updateLabel : "")
                      + (root.feedStatus ? "\n" + root.feedStatus : "")
                      + (root.applied ? "\n" + strings.t("next") : "")
         onPressed: mouseButton => {
@@ -72,12 +76,41 @@ BarWidget {
             } else root.toggle()
         }
     }
+    Rectangle {
+        visible: root.updateTag.length > 0
+        anchors { right: parent.right; top: parent.top; margins: Style.space(1) }
+        width: Style.space(5)
+        height: width
+        radius: width / 2
+        color: root.highlight
+    }
     component Caption: Text {
         color: root.ink
         font.family: Style.font.family
         font.pixelSize: Style.font.body
         textFormat: Text.PlainText
         elide: Text.ElideRight
+    }
+    component ReleaseButton: Rectangle {
+        id: action
+        required property string title
+        signal clicked()
+        width: (menu.width - Style.space(4)) / 2
+        height: Style.space(32)
+        radius: Style.space(6)
+        color: Qt.alpha(root.highlight, pointer.containsMouse ? .27 : .14)
+        Caption {
+            anchors.centerIn: parent
+            text: action.title
+            color: root.highlight
+        }
+        MouseArea {
+            id: pointer
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: action.clicked()
+        }
     }
     component Option: Rectangle {
         id: option
@@ -140,11 +173,45 @@ BarWidget {
                 id: menu
                 width: parent.width
                 spacing: Style.space(4)
+                Item {
+                    width: menu.width
+                    height: heading.implicitHeight
+                    Caption {
+                        id: heading
+                        text: "Coinpaper Live"
+                        font.bold: true
+                        font.pixelSize: Style.space(17)
+                        leftPadding: Style.space(8)
+                    }
+                    Caption {
+                        anchors { right: parent.right; rightMargin: Style.space(8); baseline: heading.baseline }
+                        text: root.live ? "v" + root.live.installedVersion : ""
+                        color: Qt.alpha(root.ink, .65)
+                    }
+                }
                 Caption {
-                    text: "Coinpaper Live"
-                    font.bold: true
-                    font.pixelSize: Style.space(17)
+                    visible: root.updateTag.length > 0
+                    text: root.updateLabel
                     leftPadding: Style.space(8)
+                    color: root.highlight
+                }
+                Row {
+                    visible: root.updateTag.length > 0
+                    spacing: Style.space(4)
+                    ReleaseButton {
+                        title: strings.t("notes")
+                        onClicked: {
+                            Qt.openUrlExternally("https://github.com/Dusec82/omarchy-coinpaper/releases/tag/" + root.updateTag)
+                            root.close()
+                        }
+                    }
+                    ReleaseButton {
+                        title: strings.t("update")
+                        onClicked: {
+                            Quickshell.execDetached(["omarchy", "launch", "tui", "omarchy", "plugin", "update", root.moduleName])
+                            root.close()
+                        }
+                    }
                 }
                 Flow {
                     width: menu.width
@@ -352,6 +419,11 @@ BarWidget {
                     title: strings.t("refresh")
                     checked: !!root.live && root.live.refresh
                     onClicked: if (root.live) { root.live.refresh = !checked; root.live.save() }
+                }
+                Option {
+                    title: strings.t("checks")
+                    checked: !!root.live && root.live.checkUpdates
+                    onClicked: if (root.live) { root.live.checkUpdates = !checked; root.live.save() }
                 }
                 Rectangle {
                     visible: !root.applied && !!root.live

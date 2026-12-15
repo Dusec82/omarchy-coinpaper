@@ -26,6 +26,43 @@ DisplayState {
     property var city: null
     property bool initialized: false
     property bool activeTheme: false
+    property bool checkUpdates: true
+    readonly property bool checksEnabled: initialized && activeTheme && checkUpdates
+    property string installedVersion: ""
+    property string releaseTag: ""
+    property double nextCheck: 0
+    FileView {
+        id: releaseManifest
+        path: service.directory + "manifest.json"
+        blockLoading: true
+    }
+    function checkRelease() {
+        const time = Date.now()
+        if (!checksEnabled || releaseCheck.running ||
+                (time < nextCheck && nextCheck - time <= 86400000)) return
+        nextCheck = time + 86400000
+        releaseCheck.running = true
+    }
+    onChecksEnabledChanged: {
+        if (checksEnabled) checkRelease()
+        else if (releaseCheck.running) {
+            releaseCheck.running = false
+            nextCheck = 0
+        }
+    }
+    Process {
+        id: releaseCheck
+        command: ["timeout", "15s", "python3", service.scripts + "releases.py"]
+        stdout: StdioCollector { id: releaseData; waitForEnd: true }
+        onExited: code => {
+            if (code !== 0) return
+            try {
+                const result = JSON.parse(releaseData.text)
+                service.releaseTag = result.tag
+                service.nextCheck = result.next
+            } catch (_) {}
+        }
+    }
     property bool activationFailed: false
     readonly property bool activating: activation.running
     Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -43,6 +80,7 @@ DisplayState {
         blockLoading: true
     }
     Component.onCompleted: {
+        installedVersion = JSON.parse(releaseManifest.text()).version
         assets = Market.assets(catalog.text())
         try {
             const cfg = JSON.parse(prefs.text())
@@ -51,6 +89,7 @@ DisplayState {
                     && Number.isFinite(place.lat) && Math.abs(place.lat) <= 90
                     && Number.isFinite(place.lon) && Math.abs(place.lon) <= 180) city = place
             restoreDisplays(cfg)
+            checkUpdates = cfg.checkUpdates !== false
             refresh = cfg.refresh !== false
             pauseCovered = cfg.pauseCovered !== false
         } catch (_) {}
@@ -72,7 +111,7 @@ DisplayState {
         }
     }
     function save() {
-        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, pauseCovered, displays:overrides})) + "\n")
+        prefs.setText(JSON.stringify(Object.assign({}, defaults, {city, refresh, checkUpdates, pauseCovered, displays:overrides})) + "\n")
     }
     function activate() {
         if (activating || activeTheme) return
@@ -114,6 +153,7 @@ DisplayState {
         repeat: true
         onTriggered: {
             service.now = Date.now()
+            service.checkRelease()
             // Pure resizes may have no dedicated Hyprland event. Reconcile
             // geometry on the existing minute tick, even with quotes paused.
             if (service.pauseCovered) geometryRefresh.restart()
