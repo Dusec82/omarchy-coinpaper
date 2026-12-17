@@ -15,6 +15,24 @@ FeedState {
     readonly property bool polling: needed && refresh
     property bool failed: false
     property int generation: 0
+    property bool retryAllowed: false
+    property bool reconnectPending: false
+
+    Connections {
+        target: channel.backend
+        function onNetworkReadyChanged() {
+            if (!channel.polling || !channel.backend.networkReady) return
+            channel.retryAllowed = true
+            // A request started offline may still be exiting. Never overlap it.
+            if (feed.busy) channel.reconnectPending = true
+            else channel.update()
+        }
+    }
+    Timer {
+        id: retry
+        interval: 5000
+        onTriggered: channel.update()
+    }
 
     FileView {
         id: cache
@@ -34,6 +52,9 @@ FeedState {
     }
     onPollingChanged: {
         generation++
+        retry.stop()
+        retryAllowed = polling
+        reconnectPending = false
         failed = false
         if (!polling) {
             if (feed.busy) feed.running = false
@@ -41,6 +62,8 @@ FeedState {
     }
     function update() {
         if (!polling || feed.busy) return
+        retry.stop()
+        reconnectPending = false
         feed.requestId = generation
         feed.command = ["timeout", "20s", "python3", backend.scripts + "quotes.py", symbol, period]
         feed.busy = true
@@ -60,6 +83,14 @@ FeedState {
             if (!channel.polling) return
             channel.failed = code !== 0 || !channel.accept(response.text)
             channel.backend.now = Date.now()
+            if (channel.failed && channel.reconnectPending) {
+                Qt.callLater(channel.update)
+            } else {
+                // One extra attempt while routes and DNS settle after startup or reconnect.
+                if (channel.failed && channel.retryAllowed) retry.restart()
+                channel.retryAllowed = false
+            }
+            channel.reconnectPending = false
         }
     }
 }

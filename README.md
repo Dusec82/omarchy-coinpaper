@@ -2,9 +2,9 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.0** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.1** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
-[Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md)
+[Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
 [![Aurora showing BTC with a green price line, daily high and low](preview.png)](preview.png)
 
@@ -79,7 +79,7 @@ City search and sky calculations work offline. No automatic location lookup is p
 
 ### Prices and privacy
 
-While the theme and refresh are active, each asset and range combination in use gets one shared feed. It fetches on first use and then once a minute. Requests go to Coinbase Exchange, then Kraken and Bitstamp if necessary. Only the pair and candle request parameters are needed. The plugin does not send city or monitor settings to the exchanges. The label at the bottom identifies the exchange behind the displayed data.
+While the theme and refresh are active, each asset and range combination in use gets one shared feed. It fetches on first use, once a minute and when the system reports that connectivity has returned. If a startup or reconnect request fails, Coinpaper retries once after five seconds. Requests go to Coinbase Exchange, then Kraken and Bitstamp if necessary. Only the pair and candle request parameters are needed. The plugin does not send city or monitor settings to the exchanges. The label at the bottom identifies the exchange behind the displayed data.
 
 Choose **1H**, **24H** (default), **7D** or **30D** per display. The source candles span one minute, five minutes, one hour or six hours respectively (four hours for 30D on Kraken). Terminal groups them into 1-minute, 15-minute, 2-hour or 12-hour candles. Each chart uses one exchange. Change runs from the first open to the last close. The newest candle may be partial, shortening the window by up to one source interval.
 
@@ -96,6 +96,10 @@ Run `omarchy plugin update org.dusec.coinpaper` for a manual update. After an up
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.1**
+
+Если рабочий стол загрузился раньше сети, Coinpaper запрашивает цены, как только система сообщает о подключении. После неудачного запроса при запуске или восстановлении связи плагин делает одну повторную попытку через пять секунд. Обновление цен можно отключить в меню.
 
 **Что нового в 0.9.0**
 
@@ -145,7 +149,7 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 ### Котировки и приватность
 
-При активной теме и включённых обновлениях плагин запрашивает каждый используемый актив при первом выборе и затем раз в минуту. Экраны с одинаковым активом и диапазоном используют общие данные. Сначала опрашивается Coinbase Exchange, при ошибке — Kraken, затем Bitstamp. Город и параметры мониторов биржам не передаются. Источник показанных данных указан внизу обоев.
+При активной теме и включённых обновлениях плагин запрашивает каждый используемый актив при первом выборе, при восстановлении связи и раз в минуту. Экраны с одинаковым активом и диапазоном используют общие данные. Сначала опрашивается Coinbase Exchange, при ошибке — Kraken, затем Bitstamp. Город и параметры мониторов биржам не передаются. Источник показанных данных указан внизу обоев.
 
 Для каждого экрана можно выбрать **1H**, **24H** (по умолчанию), **7D** или **30D**. Шаг исходных свечей составляет соответственно минуту, пять минут, час или шесть часов (четыре часа для 30D на Kraken). В Terminal шаг составляет минуту, 15 минут, 2 часа или 12 часов. График строится по данным одной биржи. Изменение считается от открытия первой свечи до текущей цены. Последняя свеча может быть неполной, поэтому диапазон иногда короче на часть одного интервала.
 

@@ -1,0 +1,24 @@
+rules:
+  - id: coinpaper-dynamic-code
+    languages: [generic]
+    paths:
+      include: ["*.qml", "*.js", "*.mjs"]
+    severity: ERROR
+    message: Review dynamic code execution. Use static components and parsed data.
+    pattern-regex: '\b(eval|Function|Qt\.createQmlObject)\s*\('
+  - id: coinpaper-shell-command
+    languages: [generic]
+    paths:
+      include: ["*.qml", "*.js", "*.mjs"]
+    severity: ERROR
+    message: Pass an argument array directly to the intended program.
+    pattern-regex: >-
+      ["'](?:/[^"']*/)?(?:ba|da|z)?sh["']\s*,\s*["']-[a-z]*c["']
+  - id: coinpaper-python-shell
+    languages: [python]
+    severity: ERROR
+    message: Use a fixed executable and separate arguments without a shell.
+    pattern-either:
+      - pattern: subprocess.$CALL(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)

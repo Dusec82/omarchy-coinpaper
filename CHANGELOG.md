@@ -2,6 +2,12 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.1 — 2026-12-17
+
+- Refresh active price feeds when connectivity returns. Retry once after five seconds if the initial or reconnect request fails. Keep the one-minute refresh interval and respect paused feeds.
+- Added a reconnect regression test, security and privacy documentation, automated security checks and Dependabot configuration.
+- Updated the marketplace slideshow to use nine full scenes without blurred transitions.
+
 ## 0.9.0 — 2026-12-16
 
 - Added 1H, 24H, 7D and 30D ranges per display across all five scenes. Matching screens share a feed and cache. Coinbase can refresh just the latest candles.

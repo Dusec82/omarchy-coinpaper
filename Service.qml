@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
@@ -14,6 +15,12 @@ DisplayState {
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
     property double now: Date.now()
+    // NetworkManager may finish connecting after the first quote request.
+    // Use link state when Internet probing is disabled. Never gate normal polling.
+    readonly property bool networkReady: Networking.canCheckConnectivity && Networking.connectivityCheckEnabled
+        ? Networking.connectivity === NetworkConnectivity.Full
+        : !!Networking.devices && Networking.devices.values.some(device => device && device.connected)
+
     // Refreshing Hyprland window geometry should not rebuild menu delegates.
     readonly property string topology: JSON.stringify(Quickshell.screens.map(screen => {
         const monitor = Hyprland.monitorFor(screen)
