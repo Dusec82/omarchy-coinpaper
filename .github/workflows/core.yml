@@ -1,0 +1,68 @@
+name: Verify Omarchy and prepare core updates
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  repository_dispatch:
+    types: [coinpaper-core-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Core tag
+        required: true
+        type: string
+      commit:
+        description: Full core commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+  SHA: ${{ github.event.client_payload.commit || inputs.commit }}
+  CORE_URL: https://github.com/Dusec82/coinpaper-core.git
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.base.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ (github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && 'develop' || github.sha }}
+          persist-credentials: false
+      - id: base
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Fetch upstream objects and tags without checking out source
+        run: git clone --bare "$CORE_URL" "$RUNNER_TEMP/core.git"
+      - name: Prepare candidate
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
+        run: python3 -B tools/delivery.py "$RUNNER_TEMP/core.git" --update "$TAG" "$SHA"
+      - name: Check provenance, build and run offline tests
+        run: |
+          python3 -B tools/delivery.py "$RUNNER_TEMP/core.git"
+          python3 -B -m unittest discover -s tests -v
+          python3 -B tools/delivery.py "$RUNNER_TEMP/core.git"
+
+  propose:
+    needs: verify
+    if: github.repository == 'Dusec82/omarchy-coinpaper' && (github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.verify.outputs.base }}
+          persist-credentials: false
+      - run: git clone --bare "$CORE_URL" "$RUNNER_TEMP/core.git"
+      - name: Open a review branch without running code from the new core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/propose.sh "$RUNNER_TEMP/core.git" "$TAG" "$SHA"
