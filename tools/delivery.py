@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / 'core'
 LOCK = ROOT / 'core.lock'
-LEGACY = ('v0.1.0-alpha.1', 'c04696b75939752f8ed943d2852b3b59f505f796')
+LEGACY = ('v0.1.0-alpha.1', '80c09bb7ba3625f43894f8502e2a3ad7a7e882ba')
 LEGACY_FILES = """LICENSE ORIGIN.md Stage.qml Aurora.qml Chart.qml LandscapeLayers.qml
 Market.js Draft.js Colors.js Landscape.js Seasons.js Sky.js assets.json
 aurora.frag aurora.frag.qsb curtains.frag curtains.frag.qsb build.sh
