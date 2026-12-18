@@ -2,7 +2,21 @@ import QtQuick
 
 // A connector targets a live output. Persist by device identity when possible.
 Item {
+    id: stateRoot
     property var outputs: []
+    // Wait for IPC metadata before subscribing to a new output's default feed.
+    // Backends without complete metadata still get a connector-based profile.
+    property var fallbackPorts: []
+    onOutputsChanged: {
+        const pending = outputs.filter(o => o.pending).map(o => o.name)
+        fallbackPorts = fallbackPorts.filter(name => pending.includes(name))
+        fallbackTimer.running = pending.some(name => !fallbackPorts.includes(name))
+    }
+    Timer {
+        id: fallbackTimer
+        interval: 1500
+        onTriggered: stateRoot.fallbackPorts = stateRoot.outputs.filter(o => o.pending).map(o => o.name)
+    }
     property var assets: ({})
     readonly property var symbols: Object.keys(assets)
     readonly property var modes: ["Aurora", "Landscape", "Zen", "Terminal", "Blueprint"]
@@ -43,7 +57,7 @@ Item {
             return "device:" + JSON.stringify([output.make,output.model,serial])
         return "port:" + JSON.stringify([output.make,output.model,output.name])
     }
-    readonly property var displays: outputs.map(output => {
+    readonly property var displays: outputs.filter(o => !o.pending || fallbackPorts.includes(o.name)).map(output => {
         const key = keyFor(output)
         return Object.assign({key, name:output.name, model:output.model}, defaults, overrides[key] || {})
     })

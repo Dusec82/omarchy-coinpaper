@@ -93,6 +93,9 @@ Core.FeedState {
         screens.outputs = [panel]
         check(screens.usedKeys.join()==="BTC:24H","last subscriber disconnected")
         screens.configure("*","symbol","ETH")
+        screens.outputs = [panel,{name:"DP-4",make:"",model:"TV",serial:"",pending:true}]
+        check(!screens.display("DP-4") && screens.usedKeys.join()==="ETH:24H",
+              "no default scene or feed while waiting for monitor identity")
         screens.outputs = [Object.assign({},tv,{name:"DP-4"}),panel]
         check(screens.display("DP-4").symbol==="SOL","restore by serial on another port")
         check(screens.display(panel.name).symbol==="ETH","only connected screens edited")

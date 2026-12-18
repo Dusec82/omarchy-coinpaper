@@ -27,10 +27,18 @@ DisplayState {
     readonly property string topology: JSON.stringify(Quickshell.screens.map(screen => {
         const monitor = Hyprland.monitorFor(screen)
         const info = monitor && monitor.lastIpcObject || {}
-        return {name:screen.name, model:info.model || screen.model || "",
+        // A QScreen can arrive before Hyprland has supplied its identity.
+        return {name:screen.name, pending:!screen.name || info.name !== screen.name
+                    || typeof info.serial !== "string",
+                model:info.model || screen.model || "",
                 make:info.make || "", serial:info.serial || screen.serialNumber || ""}
     }))
     outputs: JSON.parse(topology)
+    Timer {
+        interval: 180
+        running: service.outputs.some(output => output.pending)
+        onTriggered: Hyprland.refreshMonitors()
+    }
     onEdited: save()
     property var city: null
     property bool initialized: false
