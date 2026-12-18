@@ -13,8 +13,10 @@ engine = QQmlEngine()
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
-    for name in ("Market.js", "FeedState.qml", "QuoteFeed.qml"):
-        shutil.copy(root / name, folder)
+    shutil.copy(root / "QuoteFeed.qml", folder)
+    (folder / "core").mkdir()
+    for name in ("Market.js", "FeedState.qml"):
+        shutil.copy(root / "core" / name, folder / "core")
     engine.addImportPath(tmp)
     io = folder / "Quickshell/Io"
     io.mkdir(parents=True)

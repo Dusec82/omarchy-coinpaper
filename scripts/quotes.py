@@ -1,177 +1,33 @@
-"""Fetch one complete USD history from the first available exchange. No credentials or user data."""
-import fcntl
+"""Omarchy theme and cache policy for the shared quote client."""
 from http.client import HTTPException
 import json
-import math
-import os
 from pathlib import Path
-import re
 import sys
-import tempfile
 import time
-import urllib.request
 
-ASSETS = json.loads((Path(__file__).resolve().parents[1] / "assets.json").read_text())
-EXCHANGES = ("Coinbase", "Kraken", "Bitstamp")
-KRAKEN_PAIRS = {"BTC": ("XBTUSD", "XXBTZUSD"), "ETH": ("ETHUSD", "XETHZUSD"), "SOL": ("SOLUSD", "SOLUSD")}
-URL = "https://api.exchange.coinbase.com/products/{symbol}-USD/candles?granularity={step}"
-WINDOWS = {"1H": (60, 60), "24H": (300, 288), "7D": (3600, 168), "30D": (21600, 120)}
-
-
-def window(period, exchange):
-    if period == "30D" and exchange == "Kraken":
-        return 14400, 180
-    return WINDOWS[period]
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from core.scripts import quotes as core
 
 STATE = Path.home() / ".local/state"
 THEME = STATE / "omarchy/current/theme.name"
 CACHE = STATE / "coinpaper-live"
 
 
-def snapshot(rows, now, period="24H", exchange="Coinbase"):
-    step, count = window(period, exchange)
-    if not isinstance(rows, list) or not count <= len(rows) <= 500:
-        raise ValueError("incomplete candle history")
-    candles = {}
-    for row in rows:
-        if not isinstance(row, list) or len(row) != 6 or not all(
-            type(x) in (float, int) and math.isfinite(x) for x in row
-        ):
-            raise ValueError("invalid candle")
-        start, low, high, opening, close, volume = row
-        if (type(start) is not int or start % step or start > now or start in candles
-                or not 0 < low <= min(opening, close) <= max(opening, close) <= high < 1e10
-                or not 0 <= volume < 1e10):
-            raise ValueError("invalid interval")
-        candles[start] = row
-    last = max(candles)
-    if now - last > max(900, step):
-        raise ValueError("late response")
-    ordered = [candles[t] for t in range(last - (count - 1) * step, last + 1, step)]
-    return {"end": min(now, last + step), "bars": ordered}
-
-
 def active():
     return THEME.read_text().strip() == "coinpaper-live"
 
 
-def read_cache(target, symbol, period="24H", now=None):
-    """Ignore invalid, misfiled or future snapshots instead of pinning them."""
-    try:
-        data = json.loads(target.read_bytes())
-        if not isinstance(data, dict) or data.get("symbol", "BTC") != symbol:
-            return None
-        exchange = data.get("exchange", "Coinbase")
-        if exchange not in EXCHANGES or data.get("period", "24H") != period:
-            return None
-        end = data["end"]
-        if type(end) is not int or end > (now if now is not None else time.time()) + 60:
-            return None
-        bars = data["bars"]
-        if not isinstance(bars, list) or len(bars) != window(period, exchange)[1]:
-            return None
-        checked = snapshot(bars, end, period, exchange)
-        if checked["bars"] != bars or checked["end"] != end:
-            return None
-        return data
-    except (OSError, KeyError, ValueError, TypeError, OverflowError):
-        return None
-
-
-def publish(target, data):
-    # A previous shell instance can still be finishing a request. Lock a
-    # stable path, since replacing the cache file changes its inode.
-    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with (CACHE / ".publish.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        cached = read_cache(target, data["symbol"], data.get("period", "24H"))
-        if cached and cached["end"] >= data["end"]:
-            return cached
-        with tempfile.NamedTemporaryFile(dir=CACHE, delete=False, mode="w") as f:
-            try:
-                json.dump(data, f, separators=(",", ":"), allow_nan=False)
-                f.flush()
-                os.replace(f.name, target)
-            finally:
-                Path(f.name).unlink(missing_ok=True)
-        return data
-
-
-def request_json(url, timeout=5):
-    request = urllib.request.Request(url, headers={"User-Agent": "Coinpaper-Live/0.9.1"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        payload = response.read(262145)
-    if len(payload) > 262144:
-        raise ValueError("oversized response")
-    return json.loads(payload)
-
-
-def decimal(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:[.][0-9]+)?", value):
-        raise ValueError("invalid decimal")
-    return float(value)
-
-
-def candles(exchange, symbol, now, period="24H", cached=None):
-    step, count = window(period, exchange)
-    if exchange == "Coinbase":
-        # Explicit bounds avoid cached responses missing the current candle.
-        url = URL.format(symbol=symbol, step=step)
-        start = now - (count + 1) * step
-        # Refresh the open bucket and any new ones, keeping only closed history.
-        if cached and cached.get("exchange", "Coinbase") == exchange:
-            previous = cached["bars"]
-            resume = previous[-1][0]
-            if start < resume <= now:
-                recent = request_json(url + f"&start={resume}&end={now}")
-                if not isinstance(recent, list) or not recent:
-                    raise ValueError("missing recent candles")
-                if len(recent) >= count:
-                    return recent
-                # Coinbase may include buckets before the requested start.
-                fresh = [row for row in recent if row[0] >= resume]
-                if not fresh or min(row[0] for row in fresh) != resume:
-                    raise ValueError("incomplete refresh")
-                return previous[:-1] + fresh
-        return request_json(url + f"&start={start}&end={now}")
-    if exchange == "Kraken":
-        pair, key = KRAKEN_PAIRS[symbol]
-        data = request_json(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval={step // 60}")
-        if data["error"]:
-            raise ValueError("Kraken returned an error")
-        rows = data["result"][key]
-        if not isinstance(rows, list) or not count <= len(rows) <= 721:
-            raise ValueError("invalid Kraken history")
-        return [[stamp, decimal(low), decimal(high), decimal(opening), decimal(close), decimal(volume)]
-                for stamp, opening, high, low, close, _, volume, _ in rows[-count:]]
-    if exchange == "Bitstamp":
-        pair = symbol.lower() + "usd"
-        data = request_json(f"https://www.bitstamp.net/api/v2/ohlc/{pair}/?step={step}&limit={count}", timeout=8)["data"]
-        if data["pair"] != symbol + "/USD":
-            raise ValueError("unexpected Bitstamp pair")
-        return [[int(row["timestamp"]), *(decimal(row[k]) for k in ("low","high","open","close","volume"))]
-                for row in data["ohlc"]]
-    raise ValueError("unknown exchange")
-
-
 def main(symbol="BTC", period="24H"):
-    if not re.fullmatch(r"[A-Z0-9]{2,10}", symbol) or symbol not in ASSETS:
-        raise ValueError("unsupported symbol")
-    if period not in WINDOWS:
-        raise ValueError("unsupported period")
-    suffix = "" if period == "24H" else "-" + period.lower()
-    target = CACHE / (symbol.lower() + suffix + ".json")
-    # Never splice candles from different venues. Keep the last good cache
-    # untouched until one venue supplies the entire validated window.
-    for exchange in EXCHANGES:
+    target = core.cache_path(CACHE, symbol, period)
+    # Check the theme between attempts and again before committing a response.
+    for exchange in core.EXCHANGES:
         if not active():
             return
         now = int(time.time())
         try:
-            cached = read_cache(target, symbol, period, now) if exchange == "Coinbase" else None
-            rows = candles(exchange, symbol, now, period, cached)
-            data = snapshot(rows, now, period, exchange)
+            cached = core.read_cache(target, symbol, period, now) if exchange == "Coinbase" else None
+            rows = core.candles(exchange, symbol, now, period, cached)
+            data = core.snapshot(rows, now, period, exchange)
         except (OSError, HTTPException, ValueError, IndexError, KeyError, TypeError, OverflowError, RecursionError):
             continue
         data.update(symbol=symbol, exchange=exchange, period=period)
@@ -180,7 +36,7 @@ def main(symbol="BTC", period="24H"):
         raise ValueError("all exchanges unavailable")
     if not active():
         return
-    data = publish(target, data)
+    data = core.publish(target, data)
     print(json.dumps(data, separators=(",", ":")))
 
 

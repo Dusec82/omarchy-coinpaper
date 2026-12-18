@@ -4,7 +4,7 @@ import Quickshell
 import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
-import "Market.js" as Market
+import "core/Market.js" as Market
 
 BarWidget {
     id: root

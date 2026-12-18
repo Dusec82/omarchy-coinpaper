@@ -1,11 +1,12 @@
 import QtQuick
 import ".."
-import "../Seasons.js" as Seasons
-import "../Market.js" as Market
-import "../Draft.js" as Draft
+import "../core" as Core
+import "../core/Seasons.js" as Seasons
+import "../core/Market.js" as Market
+import "../core/Draft.js" as Draft
 import "../Coverage.js" as Coverage
 
-FeedState {
+Core.FeedState {
     id: feed
     DisplayState {
         id: screens

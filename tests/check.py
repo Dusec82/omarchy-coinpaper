@@ -11,7 +11,7 @@ from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QSignalSpy, QTest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from scripts.quotes import snapshot, window
+from core.scripts.quotes import snapshot, window
 
 def fixture(trend, period="24H", exchange="Coinbase"):
     step, count = window(period, exchange)
@@ -39,7 +39,7 @@ qInstallMessageHandler(record)
 regression = QQmlComponent(w.engine(), QUrl.fromLocalFile(str(Path(__file__).with_name("Regressions.qml").resolve())))
 feed = regression.create()
 assert feed is not None, regression.errors()
-asset_data = (Path(__file__).resolve().parents[1]/"assets.json").read_text()
+asset_data = (Path(__file__).resolve().parents[1]/"core/assets.json").read_text()
 feed.setProperty("inputAssets",asset_data)
 assert feed.run(), errors
 print("Feed, lock and chart regressions OK")
@@ -69,6 +69,9 @@ assert panel.property("scene") == "BTC:24H" and panel.property("hides") == 0
 panel.fail()
 assert wait_until(lambda: panel.property("scene") == "")
 print("Wallpaper remains mapped across asset and range switches")
+if "--smoke" in sys.argv:
+    assert not errors, errors
+    sys.exit(0)
 
 
 def grab(name):

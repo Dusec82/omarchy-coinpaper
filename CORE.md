@@ -1,19 +1,15 @@
-# Core delivery rehearsal
+# Bundled Coinpaper Core
 
-This branch includes the pinned [core](core/origin.json) and its
-[licenses](core/ORIGIN.md) in a regular clone. The runtime still uses the
-original v0.9.1 files at the project root. Do not release this intermediate
-layout. Verify with `python3 -B tools/delivery.py ../coinpaper-core`. To test
-an upgrade or rollback, append `--update TAG FULL_COMMIT_SHA` and run the
-plugin tests. Enable release dispatch only after integration into develop
-and installation of the workflow on the default branch.
+The plugin loads scenes, market data, city search and shaders from [core](core/ORIGIN.md). [core.lock](core.lock) pins the tag and commit. A normal installation needs no additional checkout.
 
-## Проверка поставки
+Omarchy owns screen preferences, the bar, the active theme and the cache directory. The quote adapter checks the theme before each provider and before publishing data. QuoteFeed shares one worker per symbol and period across screens.
 
-В обычный клон этой ветки включены [ядро](core/origin.json) и [лицензии](core/ORIGIN.md).
-Во время работы плагин пока использует файлы v0.9.1 в корне проекта.
-Промежуточная структура не предназначена для выпуска. Сверка с исходниками
-выполняется командой `python3 -B tools/delivery.py ../coinpaper-core`. Для
-обновления или отката добавьте `--update ТЕГ ПОЛНЫЙ_ХЕШ` и проверьте плагин.
-Включать автоматические события следует после интеграции в develop и
-подключения сценария в ветке по умолчанию.
+For development, verify with `python3 -B tools/delivery.py ../coinpaper-core`. To import a reviewed release, append `--update TAG FULL_COMMIT_SHA`. Keep the imported files unchanged. Run the [plugin checks](README.md#development). To undo an incompatible update, restore the previous plugin revision with its matching core.
+
+## Встроенное ядро
+
+Плагин загружает сцены, котировки, поиск городов и шейдеры из [core](core/ORIGIN.md). Тег и коммит закреплены в [core.lock](core.lock). Установка плагина включает ядро.
+
+Omarchy управляет настройками экранов, панелью, активной темой и каталогом кеша. Перед запросом к каждой бирже и перед записью данных адаптер проверяет тему. QuoteFeed использует один процесс для экранов с одинаковыми активом и периодом.
+
+Для сверки выполните `python3 -B tools/delivery.py ../coinpaper-core`. Для импорта проверенной версии добавьте `--update ТЕГ ПОЛНЫЙ_ХЕШ`. Сохраняйте импортированные файлы без изменений. Выполните [проверки плагина](README.md#development). При несовместимости верните предыдущую версию плагина вместе с её ядром.

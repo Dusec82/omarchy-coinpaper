@@ -1,5 +1,6 @@
 import QtQuick
 import ".."
+import "../core" as Core
 
 // Simulate a feed unsubscribing synchronously, as QuoteFeed does on a switch.
 DisplayState {
@@ -18,7 +19,7 @@ DisplayState {
     Feed { id: week; key: "BTC:7D" }
     readonly property var feeds: ({"BTC:24H":btc, "ETH:24H":eth, "BTC:7D":week})
     readonly property var profile: display("panel")
-    SceneSelection {
+    Core.SceneSelection {
         id: selection
         channel: screens.profile ? screens.feeds[screens.feedKey(screens.profile)] : null
     }

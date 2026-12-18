@@ -27,7 +27,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--all" .
       - name: Check shell scripts
-        run: shellcheck build.sh tests/run
+        run: shellcheck build.sh core/build.sh tests/run
       - name: Install scanners in an isolated environment
         run: |
           python3 -m venv "$RUNNER_TEMP/scanners"
@@ -37,10 +37,10 @@ jobs:
         run: semgrep scan --metrics=off --disable-version-check --config .github/semgrep.yml --error .
       - name: Report all Bandit findings and fail on high severity
         run: |
-          bandit -r scripts tools --exit-zero
-          bandit -r scripts tools -lll
+          bandit -r scripts tools core/scripts core/tools --exit-zero
+          bandit -r scripts tools core/scripts core/tools -lll
       - name: Run unit tests
-        run: python3 -m unittest discover -s tests -v
+        run: python3 -B -m unittest discover -s tests -v
 
   codeql:
     runs-on: ubuntu-24.04

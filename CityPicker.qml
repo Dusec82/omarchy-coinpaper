@@ -42,7 +42,7 @@ KeyboardPanel {
                 if (!picker.open || !picker.live || !input.query) return
                 if (lookup.running) { restart(); return }
                 lookup.query = input.query
-                lookup.command = ["python3", picker.live.scripts + "cities.py", lookup.query]
+                lookup.command = ["python3", picker.live.cityScript, lookup.query]
                 lookup.running = true
             }
         }

@@ -5,7 +5,8 @@ import Quickshell.Networking
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
-import "Market.js" as Market
+import "core" as Core
+import "core/Market.js" as Market
 import "Coverage.js" as Coverage
 
 DisplayState {
@@ -14,6 +15,7 @@ DisplayState {
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
+    readonly property string cityScript: directory + "core/scripts/cities.py"
     property double now: Date.now()
     // NetworkManager may finish connecting after the first quote request.
     // Use link state when Internet probing is disabled. Never gate normal polling.
@@ -77,7 +79,7 @@ DisplayState {
     }
     FileView {
         id: catalog
-        path: service.directory + "assets.json"
+        path: service.directory + "core/assets.json"
         blockLoading: true
     }
     Component.onCompleted: {
@@ -96,7 +98,7 @@ DisplayState {
         // Resolve a pre-0.6 selection once, without rewriting the user's settings.
         if (city && city.climate === undefined && Number.isSafeInteger(city.id)) {
             migration.place = city
-            migration.command = ["python3", scripts + "cities.py", "--climate", String(city.id)]
+            migration.command = ["python3", cityScript, "--climate", String(city.id)]
             migration.running = true
         }
         initialized = true
@@ -204,7 +206,7 @@ DisplayState {
             screen: modelData
             readonly property var profile: service.display(modelData.name)
             readonly property var channel: profile ? service.feeds[service.feedKey(profile)] : null
-            SceneSelection { id: selection; channel: panel.channel }
+            Core.SceneSelection { id: selection; channel: panel.channel }
             visible: !!selection.shown
             color: "transparent"
             anchors { top: true; bottom: true; left: true; right: true }
@@ -216,7 +218,7 @@ DisplayState {
             readonly property var monitor: Hyprland.monitorFor(screen)
             readonly property bool covered: service.pauseCovered && !!monitor &&
                 Coverage.covered(screen,monitor,Hyprland.toplevels.values)
-            Stage {
+            Core.Stage {
                 anchors.fill: parent
                 quote: selection.shown
                 mode: panel.profile ? panel.profile.mode : "Aurora"

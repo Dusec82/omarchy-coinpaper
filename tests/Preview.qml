@@ -1,9 +1,9 @@
 import QtQuick
-import ".."
-import "../Market.js" as Market
-import "../Sky.js" as Sky
+import "../core" as Core
+import "../core/Market.js" as Market
+import "../core/Sky.js" as Sky
 
-Stage {
+Core.Stage {
     id: preview
     readonly property bool blurLayer: layer.enabled
     width: 1536

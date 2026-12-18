@@ -10,13 +10,11 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / 'core'
 LOCK = ROOT / 'core.lock'
-LEGACY = ('v0.1.0-alpha.1', '80c09bb7ba3625f43894f8502e2a3ad7a7e882ba')
-LEGACY_FILES = """LICENSE ORIGIN.md Stage.qml Aurora.qml Chart.qml LandscapeLayers.qml
+FILES = sorted("""LICENSE ORIGIN.md Stage.qml Aurora.qml Chart.qml LandscapeLayers.qml
 Market.js Draft.js Colors.js Landscape.js Seasons.js Sky.js assets.json
 aurora.frag aurora.frag.qsb curtains.frag curtains.frag.qsb build.sh
 scripts/quotes.py scripts/cities.py data/NOTICE.md data/SunCalc-LICENSE.txt
-data/SunCalc.mjs data/cities.db tools/build_cities.py""".split()
-FILES = sorted(LEGACY_FILES + ['FeedState.qml', 'SceneSelection.qml'])
+data/SunCalc.mjs data/cities.db tools/build_cities.py FeedState.qml SceneSelection.qml""".split())
 VERSION = r'[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?'
 
 
@@ -63,7 +61,7 @@ def contents():
 def check():
     tag, commit = pinned()
     blobs = contents()
-    names = LEGACY_FILES if (tag, commit) == LEGACY else FILES
+    names = FILES
     if set(blobs) != set(names) | {'origin.json'}:
         raise ValueError('unexpected or missing core files')
     origin = manifest(tag, commit, {k: blobs[k] for k in names})
@@ -81,8 +79,8 @@ def snapshot(repo, tag, commit):
     actual = git('rev-parse', '--verify', 'refs/tags/' + tag + '^{commit}').decode().strip()
     if actual != commit:
         raise ValueError('tag does not resolve to expected commit')
-    names = LEGACY_FILES if (tag, commit) == LEGACY else FILES
-    if names == FILES and git('show', commit + ':runtime.txt') != ('\n'.join(FILES) + '\n').encode():
+    names = FILES
+    if git('show', commit + ':runtime.txt') != ('\n'.join(FILES) + '\n').encode():
         raise ValueError('review upstream file list before updating')
     blobs = {}
     entries = git('ls-tree', '-r', commit, '--', *names).decode().splitlines()

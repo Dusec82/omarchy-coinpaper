@@ -1,4 +1,4 @@
-"""Offline checks for an ordinary clone before runtime migration."""
+"""Offline checks for an ordinary clone with the bundled runtime."""
 import json
 from pathlib import Path
 import unittest
@@ -21,4 +21,5 @@ class DeliveryTests(unittest.TestCase):
         version = manifest['version']
         self.assertRegex(version, '^' + delivery.VERSION + '$')
         self.assertIn('**'+version+'**', (ROOT/'README.md').read_text())
-        self.assertIn('"Coinpaper-Live/'+version+'"', (ROOT/'scripts/quotes.py').read_text())
+        tag, _ = delivery.pinned()
+        self.assertIn('"Coinpaper-Core/'+tag[1:]+'"', (ROOT/'core/scripts/quotes.py').read_text())

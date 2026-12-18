@@ -17,7 +17,7 @@ If possible, check the latest stable release. If the problem affects an older ve
 Coinpaper runs inside Omarchy Shell with your user account's permissions. It shares the shell process. Install only code you trust. The plugin itself does not request root privileges.
 
 - QML reads display information, lock state, the current theme and window geometry for per-display rendering and pausing.
-- Python helpers in [scripts/](scripts/) search the bundled city database, fetch prices, check releases and activate the theme. Activation copies the bundled theme if missing and runs `omarchy theme set coinpaper-live`.
+- Python helpers in [scripts/](scripts/) and [core/scripts/](core/scripts/) search the bundled city database, fetch prices, check releases and activate the theme. Activation copies the bundled theme if missing and runs `omarchy theme set coinpaper-live`.
 - Checking for a release reads metadata. **What's new** opens GitHub in your browser. **Update** starts the Omarchy plugin updater in a terminal. Review the changes before confirming. The updater follows the configured origin's default branch, which can be ahead of the release tag.
 
 See [Privacy](PRIVACY.md#english) for network requests, files and controls. Marketplace verification and automated checks do not constitute an independent security audit.
@@ -37,7 +37,7 @@ See [Privacy](PRIVACY.md#english) for network requests, files and controls. Mark
 Coinpaper работает внутри процесса Omarchy Shell с правами вашей учётной записи. Устанавливайте плагин только из доверенного источника. Сам плагин не запрашивает права root.
 
 - Для отрисовки и приостановки анимаций QML получает сведения об экранах, блокировке сеанса, текущей теме и расположении окон.
-- Программы на Python в [scripts/](scripts/) ищут города в локальной базе, получают котировки, проверяют релизы и включают тему. При активации плагин копирует тему, если её ещё нет, и запускает `omarchy theme set coinpaper-live`.
+- Программы на Python в [scripts/](scripts/) и [core/scripts/](core/scripts/) ищут города в локальной базе, получают котировки, проверяют релизы и включают тему. При активации плагин копирует тему, если её ещё нет, и запускает `omarchy theme set coinpaper-live`.
 - При проверке версии плагин получает сведения о релизе. Кнопка «Что нового» открывает GitHub в браузере. Кнопка обновления запускает штатную команду Omarchy в терминале. Проверьте изменения перед подтверждением. Установщик использует основную ветку репозитория origin, где могут быть изменения новее опубликованного релиза.
 
 Сетевые запросы, файлы и настройки описаны в [политике конфиденциальности](PRIVACY.md#русский). Верификация в каталоге и автоматические проверки не заменяют независимый аудит безопасности.

@@ -1,8 +1,9 @@
 import QtQuick
 import Quickshell.Io
+import "core" as Core
 
 // One stable worker per asset and period. Multiple screens can subscribe to it.
-FeedState {
+Core.FeedState {
     id: channel
     required property var backend
     required property string modelData
@@ -65,7 +66,7 @@ FeedState {
         retry.stop()
         reconnectPending = false
         feed.requestId = generation
-        feed.command = ["timeout", "20s", "python3", backend.scripts + "quotes.py", symbol, period]
+        feed.command = ["timeout", "20s", "python3", "-B", backend.scripts + "quotes.py", symbol, period]
         feed.busy = true
         feed.running = true
     }

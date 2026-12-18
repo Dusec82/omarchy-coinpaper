@@ -14,8 +14,8 @@ from PySide6.QtTest import QTest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.cities import search
-from scripts.quotes import snapshot
+from core.scripts.cities import search
+from core.scripts.quotes import snapshot
 
 
 def sample(symbol, trend, end):
@@ -35,7 +35,7 @@ def sample(symbol, trend, end):
 def configure(scene, mode, symbol, trend, timestamp):
     end = int(datetime.fromisoformat(timestamp).timestamp())
     scene.setProperty("motion", False)
-    scene.setProperty("inputAssets", (ROOT / 'assets.json').read_text())
+    scene.setProperty("inputAssets", (ROOT / 'core/assets.json').read_text())
     scene.setProperty("city", search("Moscow")[0])
     scene.setProperty("symbol", symbol)
     scene.setProperty("mode", mode)

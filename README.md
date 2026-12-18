@@ -179,13 +179,17 @@ From a checkout, run the following checks. Rendering tests and gallery generatio
 
 ```bash
 omarchy plugin validate .
-python -m unittest discover -s tests -v
+python -B -m unittest discover -s tests -v
 ./tests/run /tmp/coinpaper-live-test
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1 QSG_RENDER_LOOP=basic python tests/gallery.py /tmp/coinpaper-live-gallery
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1 QSG_RENDER_LOOP=basic python -B tests/gallery.py /tmp/coinpaper-live-gallery
 ```
 
-After shader changes, run `./build.sh` with Qt 6 Shader Tools. See [data sources and build instructions](data/NOTICE.md) for the offline index.
+[Coinpaper Core](CORE.md) is bundled with the plugin. No separate installation is needed.
+
+[Coinpaper Core](CORE.md) входит в состав плагина. Устанавливать ядро отдельно не нужно.
+
+To rebuild the bundled shaders for comparison, run `./build.sh` with Qt 6 Shader Tools. See [data sources and build instructions](core/data/NOTICE.md) for the offline index.
 
 ## License and credits
 
-[MIT](LICENSE) · dusec. City data adapted from [GeoNames](https://www.geonames.org/) and climate classes from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) under CC BY 4.0. Astronomy by SunCalc (BSD). [Attribution and licenses](data/NOTICE.md).
+[MIT](LICENSE) · dusec. City data adapted from [GeoNames](https://www.geonames.org/) and climate classes from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) under CC BY 4.0. Astronomy by SunCalc (BSD). [Attribution and licenses](core/data/NOTICE.md).

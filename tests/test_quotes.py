@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from core.scripts import quotes as core
 from scripts import quotes
 
 
@@ -16,10 +17,10 @@ class FeedTest(unittest.TestCase):
         self.payload = json.dumps(self.rows).encode()
 
     def test_partial(self):
-        data = quotes.snapshot(self.rows[::-1], self.now)
+        data = core.snapshot(self.rows[::-1], self.now)
         self.assertEqual(data["bars"], self.rows)
         self.assertEqual(data["end"], self.now)
-        completed = quotes.snapshot(self.rows, self.now+300)
+        completed = core.snapshot(self.rows, self.now+300)
         self.assertEqual(completed["end"], self.start+86400)
 
     def test_rejects_bad_data(self):
@@ -29,14 +30,14 @@ class FeedTest(unittest.TestCase):
             row = self.rows[0][:]
             row[index] = value
             with self.assertRaises(ValueError):
-                quotes.snapshot([row]+self.rows[1:], self.now)
+                core.snapshot([row]+self.rows[1:], self.now)
         for data in [[], self.rows[:-1], self.rows*2, "wrong"]:
             with self.assertRaises(ValueError):
-                quotes.snapshot(data, self.now)
+                core.snapshot(data, self.now)
         with self.assertRaises(ValueError):
-            quotes.snapshot(self.rows, self.now+1000)
+            core.snapshot(self.rows, self.now+1000)
 
-    @patch("scripts.quotes.urllib.request.urlopen")
+    @patch("core.scripts.quotes.urllib.request.urlopen")
     def test_theme_gate(self, fetch):
         with patch.object(quotes,"active",return_value=False):
             quotes.main()
@@ -48,7 +49,7 @@ class FeedTest(unittest.TestCase):
             quotes.main()
             self.assertFalse((quotes.CACHE/"btc.json").exists())
 
-    @patch("scripts.quotes.urllib.request.urlopen")
+    @patch("core.scripts.quotes.urllib.request.urlopen")
     def test_atomic_cache_and_offline(self, fetch):
         with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)/"cache"), \
                 patch.object(quotes,"active",return_value=True), \
@@ -65,7 +66,7 @@ class FeedTest(unittest.TestCase):
                     quotes.main()
                 self.assertEqual((quotes.CACHE/"btc.json").read_text(), data)
 
-    @patch("scripts.quotes.urllib.request.urlopen")
+    @patch("core.scripts.quotes.urllib.request.urlopen")
     def test_isolated_pairs(self, fetch):
         with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)), \
                 patch.object(quotes,"active",return_value=True), \
@@ -85,7 +86,7 @@ class FeedTest(unittest.TestCase):
                 path = quotes.CACHE / (symbol.lower()+".json")
                 self.assertEqual(json.loads(path.read_text())["symbol"],symbol)
 
-    @patch("scripts.quotes.urllib.request.urlopen")
+    @patch("core.scripts.quotes.urllib.request.urlopen")
     def test_delayed_response_keeps_newer_snapshot(self, fetch):
         previous = [[self.start-300, 1, 5, 2, 4, 8]] + self.rows[:-1]
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
@@ -106,15 +107,15 @@ class FeedTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
                 patch("scripts.quotes.time.time", return_value=self.now):
             target = quotes.CACHE / "btc.json"
-            valid = quotes.snapshot(self.rows, self.now)
+            valid = core.snapshot(self.rows, self.now)
             fresh = dict(valid, symbol="BTC")
             for bad in [None, dict(valid, symbol="ETH"), dict(valid, end=self.now+100),
                         dict(valid, bars=self.rows[::-1]), dict(valid, bars=[])]:
                 target.write_text(json.dumps(bad))
-                quotes.publish(target, fresh)
+                core.publish(target, fresh)
                 self.assertEqual(json.loads(target.read_text()), fresh)
             target.write_text(json.dumps(valid))
-            self.assertEqual(quotes.publish(target, dict(fresh, end=self.now-1)), valid)
+            self.assertEqual(core.publish(target, dict(fresh, end=self.now-1)), valid)
 
     def test_failover_and_recovery(self):
         kraken = {"error": [], "result": {"XXBTZUSD": [
@@ -125,7 +126,7 @@ class FeedTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
                 patch.object(quotes, "active", return_value=True), \
                 patch("scripts.quotes.time.time") as clock, \
-                patch("scripts.quotes.request_json") as fetch, \
+                patch("core.scripts.quotes.request_json") as fetch, \
                 patch("sys.stdout", new_callable=io.StringIO) as out:
             target = quotes.CACHE / "btc.json"
             for tick, (responses, name, close, volume) in enumerate([
@@ -150,7 +151,7 @@ class FeedTest(unittest.TestCase):
 
     def test_theme_change_stops_retries(self):
         with patch.object(quotes, "active", side_effect=[True, False]), \
-                patch.object(quotes, "request_json", side_effect=TimeoutError()) as fetch:
+                patch.object(core, "request_json", side_effect=TimeoutError()) as fetch:
             quotes.main()
             self.assertEqual(fetch.call_count, 1)
 
@@ -158,9 +159,9 @@ class FeedTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
                 patch.object(quotes, "active", return_value=True), \
                 patch("scripts.quotes.time.time", return_value=self.now), \
-                patch("scripts.quotes.request_json") as fetch, \
+                patch("core.scripts.quotes.request_json") as fetch, \
                 patch("sys.stdout", new_callable=io.StringIO):
-            for period, (step, count) in quotes.WINDOWS.items():
+            for period, (step, count) in core.WINDOWS.items():
                 last = self.now // step * step
                 rows = [[last-i*step, 1, 5, 2, 4, 8] for i in range(count)]
                 fetch.return_value = rows
@@ -168,32 +169,32 @@ class FeedTest(unittest.TestCase):
                 self.assertIn(f"granularity={step}&", fetch.call_args.args[0])
                 suffix = "" if period == "24H" else "-" + period.lower()
                 path = quotes.CACHE / f"btc{suffix}.json"
-                self.assertEqual(quotes.read_cache(path, "BTC", period)["bars"], rows[::-1])
-                self.assertIsNone(quotes.read_cache(path, "BTC", "bad"))
+                self.assertEqual(core.read_cache(path, "BTC", period)["bars"], rows[::-1])
+                self.assertIsNone(core.read_cache(path, "BTC", "bad"))
                 with self.assertRaises(ValueError):
-                    quotes.snapshot(rows[:-1], self.now, period)
+                    core.snapshot(rows[:-1], self.now, period)
             self.assertEqual(len(list(quotes.CACHE.glob("*.json"))), 4)
             with self.assertRaises(ValueError):
                 quotes.main("BTC", "1M")
 
     def test_incremental_refresh_replaces_partial_bucket(self):
-        cached = quotes.snapshot(self.rows, self.now)
+        cached = core.snapshot(self.rows, self.now)
         latest = self.rows[-1][0]
         recent = [[latest,1,6,2,6,10], [latest+300,2,7,6,3,5]]
-        with patch.object(quotes, "request_json", return_value=recent) as fetch:
+        with patch.object(core, "request_json", return_value=recent) as fetch:
             now = self.now + 300
-            rows = quotes.candles("Coinbase", "BTC", now, "24H", cached)
+            rows = core.candles("Coinbase", "BTC", now, "24H", cached)
             self.assertIn(f"start={latest}&", fetch.call_args.args[0])
-            self.assertEqual(quotes.snapshot(rows, now)["bars"], self.rows[1:-1]+recent)
+            self.assertEqual(core.snapshot(rows, now)["bars"], self.rows[1:-1]+recent)
             cached["exchange"] = "Kraken"
             fetch.return_value = self.rows
-            self.assertEqual(quotes.candles("Coinbase", "BTC", now, "24H", cached), self.rows)
+            self.assertEqual(core.candles("Coinbase", "BTC", now, "24H", cached), self.rows)
 
     def test_kraken_month(self):
-        step, count = quotes.window("30D", "Kraken")
+        step, count = core.window("30D", "Kraken")
         self.assertEqual((step, count), (14400, 180))
         last = self.now // step * step
         rows = [[last-i*step, 1, 5, 2, 4, 8] for i in range(count)]
-        self.assertEqual(quotes.snapshot(rows, self.now, "30D", "Kraken")["bars"], rows[::-1])
+        self.assertEqual(core.snapshot(rows, self.now, "30D", "Kraken")["bars"], rows[::-1])
         with self.assertRaises(ValueError):
-            quotes.snapshot(rows, self.now, "30D", "Coinbase")
+            core.snapshot(rows, self.now, "30D", "Coinbase")

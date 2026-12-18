@@ -1,5 +1,0 @@
-{
-  "BTC": { "decimals": 0, "glyph": "₿" },
-  "ETH": { "decimals": 2, "glyph": "Ξ" },
-  "SOL": { "decimals": 2, "glyph": "◎" }
-}
