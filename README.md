@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.1** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.2** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -53,6 +53,10 @@ omarchy plugin update org.dusec.coinpaper
 
 ## English
 
+**What's new in 0.9.2**
+
+Coinpaper Live now includes [Coinpaper Core 0.1.0](CORE.md). Your display settings, city and cached prices carry over. When you reconnect a monitor, Coinpaper waits for its identity before choosing the saved scene. During an update from 0.9.1, the wallpaper may briefly disappear while Omarchy reloads the plugin. It should return automatically.
+
 ### Controls
 
 Click the symbol and USD price to open the menu for that display. Choose BTC, ETH or SOL, a range and a scene. Right-click cycles scenes on the local screen while the theme is active. The asset stays selected. A dash means no price is available. Hover over a dimmed quote for its status.
@@ -96,6 +100,10 @@ Run `omarchy plugin update org.dusec.coinpaper` for a manual update. After an up
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.2**
+
+В плагин встроено [общее ядро Coinpaper 0.1.0](CORE.md). При обновлении сохраняются настройки экранов, город и кеш котировок. После переподключения монитора плагин ждёт, пока система определит экран, и сразу выбирает сохранённую сцену. При обновлении с 0.9.1 обои могут ненадолго исчезнуть, пока Omarchy перезагружает плагин. Они должны восстановиться автоматически.
 
 **Что нового в 0.9.1**
 

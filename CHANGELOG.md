@@ -2,6 +2,12 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.2 — 2026-12-19
+
+- Bundle Coinpaper Core 0.1.0 for scenes, quotes, shaders and city search. Keep the existing plugin ID, display settings and price cache.
+- Wait for Hyprland to identify a reconnected monitor before selecting its wallpaper to avoid briefly showing the default scene.
+- Load the new service and bar widget from distinct QML paths so an update from 0.9.1 can restore the wallpaper without restarting Omarchy Shell.
+
 ## 0.9.1 — 2026-12-17
 
 - Refresh active price feeds when connectivity returns. Retry once after five seconds if the initial or reconnect request fails. Keep the one-minute refresh interval and respect paused feeds.
