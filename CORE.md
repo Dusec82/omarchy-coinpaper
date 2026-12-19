@@ -17,3 +17,15 @@ Omarchy управляет настройками экранов, панелью
 Компоненты адаптера находятся в `shell/`. При горячем обновлении Omarchy может повторно использовать компоненты по их URL. Если вернуть точки входа 0.9.1 в корень, оболочка может загрузить старый сервис, который ищет там `assets.json`.
 
 Для сверки выполните `python3 -B tools/delivery.py ../coinpaper-core`. Для импорта проверенной версии добавьте `--update ТЕГ ПОЛНЫЙ_ХЕШ`. Сохраняйте импортированные файлы без изменений. Выполните [проверки плагина](README.md#development). При несовместимости верните предыдущую версию плагина вместе с её ядром.
+
+## Automatic updates
+
+At 10:37 and 22:37 UTC, GitHub Actions checks the newest published Core release, including prereleases, against the pin on `develop`. Run the workflow with both inputs empty to check immediately. Automatic discovery requires a successful Core release run for the same tag and commit. Explicit tag and commit inputs are for manual review.
+
+The read-only job verifies the import and runs offline tests. A separate job uses the built-in token to propose a PR against `develop`. Enable PR creation by Actions in this repository. A closed or open PR for the tag prevents automatic resubmission. Review the changes and test Omarchy before merging. Releases remain manual.
+
+## Автоматические обновления
+
+В 10:37 и 22:37 UTC GitHub Actions сверяет последний опубликованный выпуск Core, включая предварительные версии, с версией в `develop`. Для немедленной проверки запустите процесс с двумя пустыми полями. Автоматический выбор требует успешной проверки выпуска Core для того же тега и коммита. Тег и коммит можно указать вручную для отдельной проверки.
+
+Первое задание проверяет импорт и запускает автономные тесты с правами чтения. Второе использует встроенный токен для создания PR в `develop`. Разрешите создание PR в настройках Actions репозитория. Если PR для этого тега уже открыт или закрыт, повторной заявки не будет. Перед слиянием проверьте изменения и работу в Omarchy. Выпуск выполняется вручную.

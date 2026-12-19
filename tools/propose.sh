@@ -30,6 +30,11 @@ remote_git() {
     git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"
 }
 test "$(remote_git ls-remote origin refs/heads/develop | cut -f1)" = "$base"
+existing=$(gh pr list --repo "$target" --base develop --head "$branch" --state all --json number --jq 'length')
+if [[ "$existing" != 0 ]]; then
+    echo "A PR for $tag already exists or was closed."
+    exit 0
+fi
 if remote_git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
     remote_git fetch origin "refs/heads/$branch"
     # Never overwrite an existing branch or open a PR on unrelated content.
@@ -37,9 +42,6 @@ if remote_git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
 else
     remote_git push origin "HEAD:refs/heads/$branch"
 fi
-existing=$(gh pr list --repo "$target" --base develop --head "$branch" --state open --json number --jq 'length')
-if [[ "$existing" == 0 ]]; then
-    gh pr create --repo "$target" --base develop --head "$branch" \
-        --title "Update Coinpaper Core to $tag" \
-        --body "Core: $before → $tag ($sha). Review the vendored diff and test the plugin before a separate Omarchy release."
-fi
+gh pr create --repo "$target" --base develop --head "$branch" \
+    --title "Update Coinpaper Core to $tag" \
+    --body "Core: $before → $tag ($sha). Review the vendored diff and test the plugin before a separate Omarchy release."

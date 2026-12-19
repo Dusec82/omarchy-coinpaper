@@ -1,5 +1,7 @@
 name: Verify Omarchy and prepare core updates
 on:
+  schedule:
+    - cron: '37 10,22 * * *'
   pull_request:
   push:
     branches: [develop, main]
@@ -8,12 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Core tag
-        required: true
+        description: Core tag (leave both fields blank for automatic discovery)
+        required: false
         type: string
       commit:
         description: Full core commit SHA
-        required: true
+        required: false
         type: string
 
 permissions:
@@ -30,19 +32,31 @@ jobs:
     timeout-minutes: 10
     outputs:
       base: ${{ steps.base.outputs.commit }}
+      tag: ${{ steps.candidate.outputs.tag }}
+      sha: ${{ steps.candidate.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ (github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && 'develop' || github.sha }}
+          ref: ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') && 'develop' || github.sha }}
           persist-credentials: false
       - id: base
         run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Fetch upstream objects and tags without checking out source
         run: git clone --bare "$CORE_URL" "$RUNNER_TEMP/core.git"
+      - name: Find a published release with successful Core checks
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.tag && !inputs.commit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B -m tools.discover "$RUNNER_TEMP/core.git" "$GITHUB_ENV"
       - name: Prepare candidate
-        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
-        run: python3 -B tools/delivery.py "$RUNNER_TEMP/core.git" --update "$TAG" "$SHA"
-      - name: Check provenance, build and run offline tests
+        id: candidate
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        run: |
+          if [[ -z "$TAG" && -z "$SHA" ]]; then exit 0; fi
+          python3 -B tools/delivery.py "$RUNNER_TEMP/core.git" --update "$TAG" "$SHA"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Check provenance and run offline tests
         run: |
           python3 -B tools/delivery.py "$RUNNER_TEMP/core.git"
           python3 -B -m unittest discover -s tests -v
@@ -50,8 +64,9 @@ jobs:
 
   propose:
     needs: verify
-    if: github.repository == 'Dusec82/omarchy-coinpaper' && (github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'Dusec82/omarchy-coinpaper' && needs.verify.outputs.tag != ''
     runs-on: ubuntu-24.04
+    concurrency: core-update-proposal
     timeout-minutes: 5
     permissions:
       contents: write
@@ -65,4 +80,6 @@ jobs:
       - name: Open a review branch without running code from the new core
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          SHA: ${{ needs.verify.outputs.sha }}
         run: tools/propose.sh "$RUNNER_TEMP/core.git" "$TAG" "$SHA"
