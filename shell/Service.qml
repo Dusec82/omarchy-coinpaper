@@ -5,8 +5,8 @@ import Quickshell.Networking
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
-import "core" as Core
-import "core/Market.js" as Market
+import "../core" as Core
+import "../core/Market.js" as Market
 import "Coverage.js" as Coverage
 
 DisplayState {
@@ -76,7 +76,7 @@ DisplayState {
     }
     property bool activationFailed: false
     readonly property bool activating: activation.running
-    Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+    Translations { id: strings; directory: Qt.resolvedUrl("../i18n") }
     FileView {
         id: prefs
         path: service.home + "/.config/omarchy/coinpaper-live.json"

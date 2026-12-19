@@ -15,6 +15,16 @@ class DeliveryTests(unittest.TestCase):
                          'data/cities.db', 'Stage.qml', 'aurora.frag.qsb', 'curtains.frag.qsb'):
             self.assertIn(filename, names)
 
+    def test_hot_update_from_091(self):
+        # Quickshell can reuse compiled 0.9.1 QML even after destroying its instances.
+        entries = json.loads((ROOT / "manifest.json").read_text())["entryPoints"]
+        for kind, old in (("service", "Service.qml"), ("barWidget", "BarWidget.qml")):
+            with self.subTest(kind=kind):
+                path = (ROOT / entries[kind]).resolve()
+                self.assertTrue(path.is_file())
+                self.assertNotEqual(path, ROOT / old)
+                self.assertTrue(path.is_relative_to(ROOT))
+
     def test_plugin_identity_and_version(self):
         manifest = json.loads((ROOT/'manifest.json').read_text())
         self.assertEqual(manifest['id'], 'org.dusec.coinpaper')

@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Io
-import "core" as Core
+import "../core" as Core
 
 // One stable worker per asset and period. Multiple screens can subscribe to it.
 Core.FeedState {

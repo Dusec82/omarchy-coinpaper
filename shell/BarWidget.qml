@@ -4,7 +4,7 @@ import Quickshell
 import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
-import "core/Market.js" as Market
+import "../core/Market.js" as Market
 
 BarWidget {
     id: root
@@ -62,7 +62,7 @@ BarWidget {
     function close() { opened = false }
     function toggle() { opened = !opened }
     function open() { opened = true }
-    Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+    Translations { id: strings; directory: Qt.resolvedUrl("../i18n") }
 
     WidgetButton {
         id: button
@@ -417,7 +417,7 @@ BarWidget {
                             anchors { left: parent.left; leftMargin: Style.space(8); verticalCenter: parent.verticalCenter }
                             width: Style.space(68)
                             height: Style.space(38)
-                            source: Qt.resolvedUrl("previews/" + row.modelData + ".png")
+                            source: Qt.resolvedUrl("../previews/" + row.modelData + ".png")
                             fillMode: Image.PreserveAspectCrop
                             mipmap: true
                         }

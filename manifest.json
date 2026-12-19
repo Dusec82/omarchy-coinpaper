@@ -7,7 +7,7 @@
   "license": "MIT",
   "description": "Five live wallpapers for BTC, ETH and SOL in USD, with a shared feed from Coinbase, Kraken or Bitstamp while the Coinpaper Live theme is active.",
   "kinds": ["bar-widget", "service"],
-  "entryPoints": { "barWidget": "BarWidget.qml", "service": "Service.qml" },
+  "entryPoints": { "barWidget": "shell/BarWidget.qml", "service": "shell/Service.qml" },
   "barWidget": {
     "displayName": "Coinpaper Live",
     "category": "Desktop",

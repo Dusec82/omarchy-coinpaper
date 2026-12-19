@@ -13,7 +13,9 @@ engine = QQmlEngine()
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
-    shutil.copy(root / "QuoteFeed.qml", folder)
+    adapter = folder / "shell"
+    adapter.mkdir()
+    shutil.copy(root / "shell/QuoteFeed.qml", adapter)
     (folder / "core").mkdir()
     for name in ("Market.js", "FeedState.qml"):
         shutil.copy(root / "core" / name, folder / "core")
@@ -52,7 +54,7 @@ QuoteFeed {
         property double now
     }
     function fail() { backend.worker.running = false; backend.worker.exited(1) }
-}""", QUrl.fromLocalFile(str(folder / "Harness.qml")))
+}""", QUrl.fromLocalFile(str(adapter / "Harness.qml")))
     feed = component.create()
     assert feed, component.errors()
     backend = feed.property("backend")
