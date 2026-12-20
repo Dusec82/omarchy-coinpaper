@@ -10,7 +10,7 @@ from PySide6.QtTest import QTest
 
 app = QGuiApplication([])
 engine = QQmlEngine()
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[1] / "runtime"
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     adapter = folder / "shell"

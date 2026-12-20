@@ -4,7 +4,7 @@
 
 ## English
 
-This describes the bundled plugin in version 0.9.2. Coinpaper has no analytics or advertising service. City search, sky calculations and seasonal effects run locally. You choose the city yourself. The plugin does not look up your location automatically.
+This describes the bundled plugin in version 0.9.3. Coinpaper has no analytics or advertising service. City search, sky calculations and seasonal effects run locally. You choose the city yourself. The plugin does not look up your location automatically.
 
 ### Network requests
 
@@ -29,7 +29,7 @@ These files can remain after removal. To clear them, switch to another theme, re
 
 ## Русский
 
-Описание относится к версии 0.9.2. В Coinpaper нет сервисов аналитики и рекламы. Поиск города, расчёт положения небесных тел и смена сезонов работают локально. Город выбирает пользователь. Плагин не определяет местоположение автоматически.
+Описание относится к версии 0.9.3. В Coinpaper нет сервисов аналитики и рекламы. Поиск города, расчёт положения небесных тел и смена сезонов работают локально. Город выбирает пользователь. Плагин не определяет местоположение автоматически.
 
 ### Сетевые запросы
 

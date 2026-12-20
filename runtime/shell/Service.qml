@@ -15,7 +15,7 @@ DisplayState {
     readonly property string home: Quickshell.env("HOME")
     readonly property string directory: home + "/.config/omarchy/plugins/org.dusec.coinpaper/"
     readonly property string scripts: directory + "scripts/"
-    readonly property string cityScript: directory + "core/scripts/cities.py"
+    readonly property string cityScript: directory + "runtime/core/scripts/cities.py"
     property double now: Date.now()
     // NetworkManager may finish connecting after the first quote request.
     // Use link state when Internet probing is disabled. Never gate normal polling.
@@ -87,7 +87,7 @@ DisplayState {
     }
     FileView {
         id: catalog
-        path: service.directory + "core/assets.json"
+        path: service.directory + "runtime/core/assets.json"
         blockLoading: true
     }
     Component.onCompleted: {

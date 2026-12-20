@@ -2,6 +2,13 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.3 — Unreleased
+
+- Load the new menu and quote logic in an already running Omarchy Shell when upgrading from 0.9.2.
+- Bundle Coinpaper Core 0.1.1. Try the next exchange after five minutes of confirmed zero trading volume and restore 24H refreshes after long pauses.
+- Mark quotes more than a minute ahead of the system clock as stale and allow a valid quote to replace them.
+- Ask once before updating from the menu, with Cancel selected by default. The manual Omarchy command still shows the full diff.
+
 ## 0.9.2 — 2026-12-19
 
 - Bundle Coinpaper Core 0.1.0 for scenes, quotes, shaders and city search. Keep the existing plugin ID, display settings and price cache.

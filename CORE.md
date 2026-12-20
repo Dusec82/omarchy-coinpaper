@@ -1,20 +1,20 @@
 # Bundled Coinpaper Core
 
-The plugin loads scenes, market data, city search and shaders from [core](core/ORIGIN.md). [core.lock](core.lock) pins the tag and commit. A normal installation needs no additional checkout.
+The plugin loads scenes, market data, city search and shaders from [core](runtime/core/ORIGIN.md). [core.lock](core.lock) pins the tag and commit. A normal installation needs no additional checkout.
 
 Omarchy owns screen preferences, the bar, the active theme and the cache directory. The quote adapter checks the theme before each provider and before publishing data. QuoteFeed shares one worker per symbol and period across screens.
 
-Keep the adapter QML in `shell/`. Omarchy can reuse compiled components by URL during a hot update. Reusing the root entry points from 0.9.1 would load the old service, which expects `assets.json` in the plugin root.
+Keep the adapter and the bundled core together under `runtime/`. Quickshell caches QML by URL. The new paths let 0.9.3 load both the updated menu and the new quote logic when upgrading from 0.9.2 without restarting the shell. Test changes to either component in a running engine before release.
 
 For development, verify with `python3 -B tools/delivery.py ../coinpaper-core`. To import a reviewed release, append `--update TAG FULL_COMMIT_SHA`. Keep the imported files unchanged. Run the [plugin checks](README.md#development). To undo an incompatible update, restore the previous plugin revision with its matching core.
 
 ## Встроенное ядро
 
-Плагин загружает сцены, котировки, поиск городов и шейдеры из [core](core/ORIGIN.md). Тег и коммит закреплены в [core.lock](core.lock). Установка плагина включает ядро.
+Плагин загружает сцены, котировки, поиск городов и шейдеры из [core](runtime/core/ORIGIN.md). Тег и коммит закреплены в [core.lock](core.lock). Установка плагина включает ядро.
 
 Omarchy управляет настройками экранов, панелью, активной темой и каталогом кеша. Перед запросом к каждой бирже и перед записью данных адаптер проверяет тему. QuoteFeed использует один процесс для экранов с одинаковыми активом и периодом.
 
-Компоненты адаптера находятся в `shell/`. При горячем обновлении Omarchy может повторно использовать компоненты по их URL. Если вернуть точки входа 0.9.1 в корень, оболочка может загрузить старый сервис, который ищет там `assets.json`.
+Адаптер и встроенное ядро находятся в `runtime/`. Quickshell кеширует QML по URL. Новые пути позволяют при переходе с 0.9.2 на 0.9.3 загрузить меню и новую логику котировок без перезапуска оболочки. Перед выпуском проверяйте изменения обоих компонентов в работающей оболочке.
 
 Для сверки выполните `python3 -B tools/delivery.py ../coinpaper-core`. Для импорта проверенной версии добавьте `--update ТЕГ ПОЛНЫЙ_ХЕШ`. Сохраняйте импортированные файлы без изменений. Выполните [проверки плагина](README.md#development). При несовместимости верните предыдущую версию плагина вместе с её ядром.
 

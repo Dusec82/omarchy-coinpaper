@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.2** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.3** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -53,6 +53,12 @@ omarchy plugin update org.dusec.coinpaper
 
 ## English
 
+**What's new in 0.9.3**
+
+[Coinpaper Core 0.1.1](CORE.md) tries another exchange when the latest candles show at least five minutes without trades. The 24H chart resumes after a long pause, and a valid quote can replace one dated in the future after a clock correction.
+
+The Update button now asks for confirmation without showing the full diff. Cancel is selected by default. When upgrading from 0.9.2, you will still see the old prompt once.
+
 **What's new in 0.9.2**
 
 Coinpaper Live now includes [Coinpaper Core 0.1.0](CORE.md). Your display settings, city and cached prices carry over. When you reconnect a monitor, Coinpaper waits for its identity before choosing the saved scene. During an update from 0.9.1, the wallpaper may briefly disappear while Omarchy reloads the plugin. It should return automatically.
@@ -100,6 +106,12 @@ Run `omarchy plugin update org.dusec.coinpaper` to review the full diff before c
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.3**
+
+[Coinpaper Core 0.1.1](CORE.md) пробует другую биржу, если последние свечи показывают, что сделок не было минимум пять минут. График за 24 часа обновляется после долгой паузы. После перевода часов назад новая котировка заменяет прежнюю с отметкой времени из будущего.
+
+Кнопка «Обновить» теперь открывает короткий запрос подтверждения. По умолчанию выбрана «Отмена». При переходе с 0.9.2 вы ещё один раз увидите прежний запрос с полным списком изменений.
 
 **Что нового в 0.9.2**
 
@@ -196,8 +208,8 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_SCALE_F
 
 [Coinpaper Core](CORE.md) входит в состав плагина. Устанавливать ядро отдельно не нужно.
 
-To rebuild the bundled shaders for comparison, run `./build.sh` with Qt 6 Shader Tools. See [data sources and build instructions](core/data/NOTICE.md) for the offline index.
+To rebuild the bundled shaders for comparison, run `./build.sh` with Qt 6 Shader Tools. See [data sources and build instructions](runtime/core/data/NOTICE.md) for the offline index.
 
 ## License and credits
 
-[MIT](LICENSE) · dusec. City data adapted from [GeoNames](https://www.geonames.org/) and climate classes from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) under CC BY 4.0. Astronomy by SunCalc (BSD). [Attribution and licenses](core/data/NOTICE.md).
+[MIT](LICENSE) · dusec. City data adapted from [GeoNames](https://www.geonames.org/) and climate classes from [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6) under CC BY 4.0. Astronomy by SunCalc (BSD). [Attribution and licenses](runtime/core/data/NOTICE.md).

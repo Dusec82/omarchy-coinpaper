@@ -1,7 +1,7 @@
 import QtQuick
-import "../core" as Core
-import "../core/Market.js" as Market
-import "../core/Sky.js" as Sky
+import "../runtime/core" as Core
+import "../runtime/core/Market.js" as Market
+import "../runtime/core/Sky.js" as Sky
 
 Core.Stage {
     id: preview

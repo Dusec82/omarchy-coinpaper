@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / 'core'
+CORE = ROOT / 'runtime' / 'core'
 LOCK = ROOT / 'core.lock'
 FILES = sorted("""LICENSE ORIGIN.md Stage.qml Aurora.qml Chart.qml LandscapeLayers.qml
 Market.js Draft.js Colors.js Landscape.js Seasons.js Sky.js assets.json
@@ -47,7 +47,7 @@ def pinned():
 
 
 def contents():
-    if CORE.is_symlink() or LOCK.is_symlink():
+    if CORE.parent.is_symlink() or CORE.is_symlink() or LOCK.is_symlink():
         raise ValueError('links are not allowed')
     blobs = {}
     for path in CORE.rglob('*'):

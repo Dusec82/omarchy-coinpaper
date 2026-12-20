@@ -9,7 +9,7 @@ test -z "$(git status --porcelain --untracked-files=no)"
 base=$(git rev-parse HEAD)
 before=$(python3 -B tools/delivery.py "$repo")
 python3 -B tools/delivery.py "$repo" --update "$tag" "$sha"
-git add -- core.lock core
+git add -- core.lock runtime/core
 if git diff --cached --quiet; then
     echo "Core is already pinned to $tag"
     exit 0

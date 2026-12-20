@@ -6,7 +6,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core.scripts import quotes as core
+from runtime.core.scripts import quotes as core
 
 STATE = Path.home() / ".local/state"
 THEME = STATE / "omarchy/current/theme.name"

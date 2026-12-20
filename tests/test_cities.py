@@ -1,6 +1,6 @@
 import unittest
 
-from core.scripts.cities import search
+from runtime.core.scripts.cities import search
 
 
 class CitySearchTests(unittest.TestCase):

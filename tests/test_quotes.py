@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from core.scripts import quotes as core
+from runtime.core.scripts import quotes as core
 from scripts import quotes
 
 
@@ -37,7 +37,7 @@ class FeedTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             core.snapshot(self.rows, self.now+1000)
 
-    @patch("core.scripts.quotes.urllib.request.urlopen")
+    @patch("runtime.core.scripts.quotes.urllib.request.urlopen")
     def test_theme_gate(self, fetch):
         with patch.object(quotes,"active",return_value=False):
             quotes.main()
@@ -49,7 +49,7 @@ class FeedTest(unittest.TestCase):
             quotes.main()
             self.assertFalse((quotes.CACHE/"btc.json").exists())
 
-    @patch("core.scripts.quotes.urllib.request.urlopen")
+    @patch("runtime.core.scripts.quotes.urllib.request.urlopen")
     def test_atomic_cache_and_offline(self, fetch):
         with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)/"cache"), \
                 patch.object(quotes,"active",return_value=True), \
@@ -66,7 +66,7 @@ class FeedTest(unittest.TestCase):
                     quotes.main()
                 self.assertEqual((quotes.CACHE/"btc.json").read_text(), data)
 
-    @patch("core.scripts.quotes.urllib.request.urlopen")
+    @patch("runtime.core.scripts.quotes.urllib.request.urlopen")
     def test_isolated_pairs(self, fetch):
         with TemporaryDirectory() as tmp, patch.object(quotes,"CACHE",Path(tmp)), \
                 patch.object(quotes,"active",return_value=True), \
@@ -86,7 +86,7 @@ class FeedTest(unittest.TestCase):
                 path = quotes.CACHE / (symbol.lower()+".json")
                 self.assertEqual(json.loads(path.read_text())["symbol"],symbol)
 
-    @patch("core.scripts.quotes.urllib.request.urlopen")
+    @patch("runtime.core.scripts.quotes.urllib.request.urlopen")
     def test_delayed_response_keeps_newer_snapshot(self, fetch):
         previous = [[self.start-300, 1, 5, 2, 4, 8]] + self.rows[:-1]
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
@@ -126,7 +126,7 @@ class FeedTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
                 patch.object(quotes, "active", return_value=True), \
                 patch("scripts.quotes.time.time") as clock, \
-                patch("core.scripts.quotes.request_json") as fetch, \
+                patch("runtime.core.scripts.quotes.request_json") as fetch, \
                 patch("sys.stdout", new_callable=io.StringIO) as out:
             target = quotes.CACHE / "btc.json"
             for tick, (responses, name, close, volume) in enumerate([
@@ -159,7 +159,7 @@ class FeedTest(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
                 patch.object(quotes, "active", return_value=True), \
                 patch("scripts.quotes.time.time", return_value=self.now), \
-                patch("core.scripts.quotes.request_json") as fetch, \
+                patch("runtime.core.scripts.quotes.request_json") as fetch, \
                 patch("sys.stdout", new_callable=io.StringIO):
             for period, (step, count) in core.WINDOWS.items():
                 last = self.now // step * step

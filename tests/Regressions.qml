@@ -1,10 +1,10 @@
 import QtQuick
-import "../shell"
-import "../core" as Core
-import "../core/Seasons.js" as Seasons
-import "../core/Market.js" as Market
-import "../core/Draft.js" as Draft
-import "../shell/Coverage.js" as Coverage
+import "../runtime/shell"
+import "../runtime/core" as Core
+import "../runtime/core/Seasons.js" as Seasons
+import "../runtime/core/Market.js" as Market
+import "../runtime/core/Draft.js" as Draft
+import "../runtime/shell/Coverage.js" as Coverage
 
 Core.FeedState {
     id: feed
