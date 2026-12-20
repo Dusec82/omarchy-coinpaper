@@ -2,7 +2,7 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.9.3 — Unreleased
+## 0.9.3 — 2026-12-21
 
 - Load the new menu and quote logic in an already running Omarchy Shell when upgrading from 0.9.2.
 - Bundle Coinpaper Core 0.1.1. Try the next exchange after five minutes of confirmed zero trading volume and restore 24H refreshes after long pauses.
