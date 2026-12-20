@@ -49,7 +49,8 @@ BarWidget {
         if (!live.refresh) return strings.t(channel.selectedQuote ? "paused" : "empty")
         if (channel.failed) return strings.t("offline")
         if (!channel.selectedQuote) return strings.t("loading") + " " + channel.symbol + "/USD…"
-        return live.now - channel.selectedQuote.end*1000 >= 900000 ? strings.t("stale") : ""
+        const age = live.now - channel.selectedQuote.end*1000
+        return age < -60000 || age >= 900000 ? strings.t("stale") : ""
     }
     readonly property string feedStatus: status(localFeed)
     readonly property string targetStatus: status(targetFeed)

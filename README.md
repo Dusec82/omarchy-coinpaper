@@ -89,7 +89,7 @@ Choose **1H**, **24H** (default), **7D** or **30D** per display. The source cand
 
 **Bar quote color** applies across displays. Choose Off, Symbol or Full quote (default). Each screen uses its own range to show gains in green and losses in red. Flat quotes stay neutral. Paused, offline or stale quotes are dimmed.
 
-If requests fail, the last valid snapshot keeps its source label. Data older than 15 minutes is flagged. While fetching a new pair without cache, the old chart keeps its original label. If no data is available, the static wallpaper is shown.
+If requests fail, the last valid snapshot keeps its source label. The bar flags data aged 15 minutes or more and timestamps more than 60 seconds ahead of the clock. While fetching a new pair without cache, the old chart keeps its original label. If no data is available, the static wallpaper is shown.
 
 ### Update and removal
 
@@ -163,7 +163,7 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 **Цвет котировки на панели** задаётся для всех экранов. Можно отключить окраску, выделить только символ или всю строку (по умолчанию). Рост за выбранный на экране период отмечен зелёным, падение красным. При нулевом изменении цвет нейтральный. При паузе, потере связи или устаревании данных котировка приглушается.
 
-При сбое сохраняются последние данные с названием биржи. Через 15 минут появляется отметка об устаревании. Пока загружается новая пара без кеша, прежний график сохраняет свою подпись. Если данных нет, виден статичный фон.
+При сбое сохраняются последние данные с названием биржи. Панель предупреждает об устаревании через 15 минут, а также при опережении системных часов более чем на 60 секунд. Пока загружается новая пара без кеша, прежний график сохраняет свою подпись. Если данных нет, виден статичный фон.
 
 ### Обновление и удаление
 
