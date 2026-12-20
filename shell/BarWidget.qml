@@ -279,7 +279,13 @@ BarWidget {
                     ReleaseButton {
                         title: strings.t("update")
                         onClicked: {
-                            Quickshell.execDetached(["omarchy", "launch", "tui", "omarchy", "plugin", "update", root.moduleName])
+                            if (!root.live || !root.updateTag) return
+                            Quickshell.execDetached([
+                                "omarchy", "launch", "tui", "--title=Coinpaper Live",
+                                "python3", "-I", "-B", root.live.scripts + "update.py",
+                                strings.t("confirmUpdate"), strings.t("update"),
+                                strings.t("cancelUpdate"), strings.t("updateFailed")
+                            ])
                             root.close()
                         }
                     }
