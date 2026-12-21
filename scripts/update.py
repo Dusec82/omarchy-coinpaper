@@ -1,22 +1,13 @@
-"""Ask once in the terminal before running Omarchy's updater for Coinpaper."""
+"""Let Omarchy display the fetched changes and ask for confirmation."""
 import subprocess
 import sys
 
 
-def main(question, accept, cancel, dismiss):
+def main(dismiss):
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         return 1
     try:
-        answer = subprocess.run([
-            "gum", "confirm", "--default=false", "--timeout=0s",
-            "--affirmative", accept, "--negative", cancel, question,
-        ])
-        if answer.returncode == 1:
-            return 0
-        if answer.returncode:
-            return answer.returncode
-        # Omarchy's interactive mode would print the diff and ask a second time.
-        result = subprocess.run(["omarchy", "plugin", "update", "org.dusec.coinpaper", "--yes"])
+        result = subprocess.run(["omarchy", "plugin", "update", "org.dusec.coinpaper"])
         if result.returncode == 0:
             return 0
         status = result.returncode
@@ -30,4 +21,5 @@ def main(question, accept, cancel, dismiss):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:]))
+    # Cached 0.9.3/0.9.4 menus pass three extra labels before the error message.
+    sys.exit(main(sys.argv[-1]))

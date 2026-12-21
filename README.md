@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.4** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.5** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -53,6 +53,10 @@ omarchy plugin update org.dusec.coinpaper
 
 ## English
 
+**What's new in 0.9.5**
+
+The Update button opens Omarchy’s standard diff and confirmation prompt. To review the changes when upgrading from 0.9.3 or 0.9.4, run `omarchy plugin update org.dusec.coinpaper` in a terminal.
+
 **What's new in 0.9.4**
 
 Restored all five scene thumbnails and English and Russian menu labels after updating from 0.9.3.
@@ -60,8 +64,6 @@ Restored all five scene thumbnails and English and Russian menu labels after upd
 **What's new in 0.9.3**
 
 [Coinpaper Core 0.1.1](CORE.md) tries another exchange when the latest candles show at least five minutes without trades. The 24H chart resumes after a long pause, and a valid quote can replace one dated in the future after a clock correction.
-
-The Update button now asks for confirmation without showing the full diff. Cancel is selected by default. When upgrading from 0.9.2, you will still see the old prompt once.
 
 **What's new in 0.9.2**
 
@@ -103,13 +105,17 @@ If requests fail, the last valid snapshot keeps its source label. The bar flags 
 
 ### Update and removal
 
-Starting with 0.8.0, the enabled plugin checks GitHub Releases once every 24 hours across all displays, regardless of the active theme or price refresh settings. The request sends no city, display or asset settings. A dot beside the price signals a newer stable release. Open the menu to see the installed version, read **What’s new** or choose **Update**. Coinpaper asks for confirmation in the terminal without printing the full diff. Cancel is selected by default. Omarchy updates the Git checkout to the default branch of its origin, which may be ahead of the release tag.
+Starting with 0.8.0, the enabled plugin checks GitHub Releases once every 24 hours across all displays, regardless of the active theme or price refresh settings. The request sends no city, display or asset settings. A dot beside the price signals a newer stable release. Open the menu to see the installed version, read **What’s new** or choose **Update**. Omarchy shows the full diff in the terminal and asks for confirmation. Omarchy updates the Git checkout to the default branch of its origin, which may be ahead of the release tag.
 
 Run `omarchy plugin update org.dusec.coinpaper` to review the full diff before confirming a manual update. After an update or reinstall, Omarchy Shell may keep the previous interface in memory even if the version number changes. If the range buttons are missing or the menu unexpectedly reports “Offline”, run `omarchy restart shell` to reload the plugin.
 
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.5**
+
+Кнопка «Обновить» снова открывает штатный просмотр изменений и запрос подтверждения Omarchy. Чтобы увидеть изменения при переходе с 0.9.3 или 0.9.4, выполните в терминале `omarchy plugin update org.dusec.coinpaper`.
 
 **Что нового в 0.9.4**
 
@@ -118,8 +124,6 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 **Что нового в 0.9.3**
 
 [Coinpaper Core 0.1.1](CORE.md) пробует другую биржу, если последние свечи показывают, что сделок не было минимум пять минут. График за 24 часа обновляется после долгой паузы. После перевода часов назад новая котировка заменяет прежнюю с отметкой времени из будущего.
-
-Кнопка «Обновить» теперь открывает короткий запрос подтверждения. По умолчанию выбрана «Отмена». При переходе с 0.9.2 вы ещё один раз увидите прежний запрос с полным списком изменений.
 
 **Что нового в 0.9.2**
 
@@ -187,7 +191,7 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 ### Обновление и удаление
 
-Начиная с 0.8.0 включённый плагин раз в сутки проверяет GitHub Releases независимо от выбранной темы и настроек котировок. Проверка общая для всех экранов. Город, настройки экранов и выбранные активы в запрос не попадают. Точка рядом с ценой означает, что появилась новая стабильная версия. В меню видна установленная версия. **Что нового** открывает описание релиза, а **Обновить** открывает в терминале короткий запрос подтверждения. По умолчанию выбрана **Отмена**. Omarchy получает последнюю версию из основной ветки исходного Git-репозитория. Она может быть новее тега релиза.
+Начиная с 0.8.0 включённый плагин раз в сутки проверяет GitHub Releases независимо от выбранной темы и настроек котировок. Проверка общая для всех экранов. Город, настройки экранов и выбранные активы в запрос не попадают. Точка рядом с ценой означает, что появилась новая стабильная версия. В меню видна установленная версия. **Что нового** открывает описание релиза, а **Обновить** запускает штатную команду Omarchy. В терминале появятся полный список изменений и запрос подтверждения. Omarchy получает последнюю версию из основной ветки исходного Git-репозитория. Она может быть новее тега релиза.
 
 Чтобы посмотреть полный список изменений перед подтверждением, выполните `omarchy plugin update org.dusec.coinpaper`. После обновления или переустановки оболочка иногда сохраняет в памяти прежний интерфейс, даже если номер версии изменился. Если кнопки диапазонов не появились или меню неожиданно показывает «Нет связи», выполните `omarchy restart shell`.
 

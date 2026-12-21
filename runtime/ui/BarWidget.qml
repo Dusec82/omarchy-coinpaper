@@ -284,8 +284,7 @@ BarWidget {
                             Quickshell.execDetached([
                                 "omarchy", "launch", "tui", "--title=Coinpaper Live",
                                 "python3", "-I", "-B", root.live.scripts + "update.py",
-                                strings.t("confirmUpdate"), strings.t("update"),
-                                strings.t("cancelUpdate"), strings.t("updateFailed")
+                                strings.t("updateFailed")
                             ])
                             root.close()
                         }

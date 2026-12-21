@@ -18,7 +18,7 @@ Coinpaper runs inside Omarchy Shell with your user account's permissions. It sha
 
 - QML reads display information, lock state, the current theme and window geometry for per-display rendering and pausing.
 - Python helpers in [scripts/](scripts/) and [runtime/core/scripts/](runtime/core/scripts/) search the bundled city database, fetch prices, check releases and activate the theme. Activation copies the bundled theme if missing and runs `omarchy theme set coinpaper-live`.
-- Checking for a release reads metadata. **What's new** opens GitHub in your browser. **Update** asks for confirmation in the terminal before running the Omarchy updater with `--yes` for Coinpaper only. To inspect the full diff before confirming, run `omarchy plugin update org.dusec.coinpaper` manually. The updater follows the configured origin's default branch, which can be ahead of the release tag.
+- Checking for a release reads metadata. **What's new** opens GitHub in your browser. **Update** runs `omarchy plugin update org.dusec.coinpaper` interactively. Omarchy shows the fetched diff and asks for confirmation before applying it. The updater follows the configured origin's default branch, which can be ahead of the release tag.
 
 See [Privacy](PRIVACY.md#english) for network requests, files and controls. Marketplace verification and automated checks do not constitute an independent security audit.
 
@@ -38,6 +38,6 @@ Coinpaper работает внутри процесса Omarchy Shell с пра
 
 - Для отрисовки и приостановки анимаций QML получает сведения об экранах, блокировке сеанса, текущей теме и расположении окон.
 - Программы на Python в [scripts/](scripts/) и [runtime/core/scripts/](runtime/core/scripts/) ищут города в локальной базе, получают котировки, проверяют релизы и включают тему. При активации плагин копирует тему, если её ещё нет, и запускает `omarchy theme set coinpaper-live`.
-- При проверке версии плагин получает сведения о релизе. Кнопка «Что нового» открывает GitHub в браузере. Кнопка «Обновить» запрашивает подтверждение в терминале и после согласия запускает штатную команду Omarchy с `--yes` для одного плагина Coinpaper. Для просмотра полного списка изменений перед подтверждением выполните `omarchy plugin update org.dusec.coinpaper` вручную. Установщик использует основную ветку репозитория origin, где могут быть изменения новее опубликованного релиза.
+- При проверке версии плагин получает сведения о релизе. Кнопка «Что нового» открывает GitHub в браузере. Кнопка «Обновить» запускает `omarchy plugin update org.dusec.coinpaper` в терминале. Omarchy показывает полученные изменения и запрашивает подтверждение перед их применением. Установщик использует основную ветку репозитория origin, где могут быть изменения новее опубликованного релиза.
 
 Сетевые запросы, файлы и настройки описаны в [политике конфиденциальности](PRIVACY.md#русский). Верификация в каталоге и автоматические проверки не заменяют независимый аудит безопасности.

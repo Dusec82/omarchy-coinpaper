@@ -2,6 +2,10 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.5 — 2026-12-21
+
+- Restore Omarchy’s standard diff and confirmation prompt for updates from the Coinpaper menu.
+
 ## 0.9.4 — 2026-12-21
 
 - Restore scene thumbnails and translated labels in the menu and the stale data warning on the wallpaper. Refresh both QML entry points on upgrade from 0.9.3.

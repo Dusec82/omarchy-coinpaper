@@ -6,8 +6,6 @@
   "available": "New version available · %1",
   "notes": "What’s new",
   "update": "Update",
-  "confirmUpdate": "Install the Coinpaper Live update?",
-  "cancelUpdate": "Cancel",
   "updateFailed": "Could not update Coinpaper Live. Press Enter to close this window.",
   "stale": "STALE DATA",
   "activate": "Apply Coinpaper Live theme",
