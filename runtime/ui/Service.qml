@@ -76,7 +76,7 @@ DisplayState {
     }
     property bool activationFailed: false
     readonly property bool activating: activation.running
-    Translations { id: strings; directory: Qt.resolvedUrl("../i18n") }
+    Translations { id: strings; directory: Qt.resolvedUrl("../../i18n") }
     FileView {
         id: prefs
         path: service.home + "/.config/omarchy/coinpaper-live.json"

@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.3** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.4** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -52,6 +52,10 @@ omarchy plugin update org.dusec.coinpaper
 | [English](menu-terminal-en.png) · [Русский](menu-terminal-ru.png) | [English](menu-landscape-en.png) · [Русский](menu-landscape-ru.png) |
 
 ## English
+
+**What's new in 0.9.4**
+
+Restored all five scene thumbnails and English and Russian menu labels after updating from 0.9.3.
 
 **What's new in 0.9.3**
 
@@ -106,6 +110,10 @@ Run `omarchy plugin update org.dusec.coinpaper` to review the full diff before c
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.4**
+
+Восстановлены миниатюры всех пяти сцен и подписи меню на русском и английском языках после обновления с 0.9.3.
 
 **Что нового в 0.9.3**
 

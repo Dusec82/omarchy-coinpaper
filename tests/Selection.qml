@@ -1,5 +1,5 @@
 import QtQuick
-import "../runtime/shell"
+import "../runtime/ui"
 import "../runtime/core" as Core
 
 // Simulate a feed unsubscribing synchronously, as QuoteFeed does on a switch.

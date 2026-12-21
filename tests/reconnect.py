@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     adapter = folder / "shell"
     adapter.mkdir()
-    shutil.copy(root / "shell/QuoteFeed.qml", adapter)
+    shutil.copy(root / "ui/QuoteFeed.qml", adapter)
     (folder / "core").mkdir()
     for name in ("Market.js", "FeedState.qml"):
         shutil.copy(root / "core" / name, folder / "core")
