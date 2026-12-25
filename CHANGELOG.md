@@ -2,6 +2,10 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.6 — Unreleased
+
+- Bundle Coinpaper Core 0.1.2. Draw the Landscape clouds faster and, with a city selected, update the sky about every five seconds. Restart Omarchy Shell after the update to load the new Landscape.
+
 ## 0.9.5 — 2026-12-21
 
 - Restore Omarchy’s standard diff and confirmation prompt for updates from the Coinpaper menu.
