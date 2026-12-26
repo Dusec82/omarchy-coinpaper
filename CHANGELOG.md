@@ -2,6 +2,12 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.7 — Unreleased
+
+- Bundle Coinpaper Core 0.1.3. Landscape now faces north for cities south of the equator.
+- Suggest checking the system date and time in the menu and panel tooltip when exchanges indicate a clock mismatch and no fresh quote is available.
+- Restart Omarchy Shell after updating to load the new code.
+
 ## 0.9.6 — 2026-12-25
 
 - Bundle Coinpaper Core 0.1.2. Draw the Landscape clouds faster and, with a city selected, update the sky about every five seconds. Restart Omarchy Shell after the update to load the new Landscape.

@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.6** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.7** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -53,9 +53,9 @@ omarchy plugin update org.dusec.coinpaper
 
 ## English
 
-**What's new in 0.9.6**
+**What's new in 0.9.7**
 
-[Coinpaper Core 0.1.2](CORE.md) draws the Landscape clouds faster. With a city selected, the sky updates about every five seconds. After the update, run `omarchy restart shell` or sign in again. Until then the running shell keeps the previous Landscape.
+With [Coinpaper Core 0.1.3](CORE.md), Landscape faces north for cities south of the equator. The Sun and Moon rise on the right and set on the left. The menu and panel tooltip can suggest checking the system clock when quotes are unavailable. After updating, run `omarchy restart shell` or sign in again to load the new code.
 
 **What's new in 0.9.5**
 
@@ -119,9 +119,9 @@ Before removal, switch to another Omarchy theme, then run `omarchy plugin remove
 
 ## Русский
 
-**Что нового в 0.9.6**
+**Что нового в 0.9.7**
 
-[Coinpaper Core 0.1.2](CORE.md) быстрее рисует облака в Landscape. При выбранном городе небо обновляется примерно раз в пять секунд. После обновления выполните `omarchy restart shell` или войдите в сеанс заново. До этого в работающей оболочке остаётся прежний Landscape.
+В [Coinpaper Core 0.1.3](CORE.md) для городов южнее экватора сцена Landscape обращена на север. Солнце и Луна восходят справа и заходят слева. Если котировки недоступны, в меню и подсказке панели может появиться рекомендация проверить часы компьютера. Чтобы загрузить новый код, после обновления выполните `omarchy restart shell` или войдите в сеанс заново.
 
 **Что нового в 0.9.5**
 
