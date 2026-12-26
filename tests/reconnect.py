@@ -53,6 +53,7 @@ QuoteFeed {
         property string scripts
         property double now
     }
+    function skew() { backend.worker.running = false; backend.worker.exited(3) }
     function fail() { backend.worker.running = false; backend.worker.exited(1) }
 }""", QUrl.fromLocalFile(str(adapter / "Harness.qml")))
     feed = component.create()
@@ -64,7 +65,8 @@ QuoteFeed {
         assert backend.property("requests") == count, (count, backend.property("requests"))
 
     expect(1)
-    feed.fail()
+    feed.skew()
+    assert feed.property("failed") and feed.property("clockSkew")
     backend.setProperty("networkReady", True)
     expect(2)
     backend.setProperty("networkReady", False)
@@ -72,6 +74,7 @@ QuoteFeed {
     expect(2)  # No parallel requests.
     feed.fail()
     expect(3)
+    assert feed.property("failed") and not feed.property("clockSkew")
     feed.fail()
     expect(4, 5600)
     feed.fail()

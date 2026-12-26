@@ -15,6 +15,7 @@ Core.FeedState {
                                    && backend.usedKeys.includes(modelData)
     readonly property bool polling: needed && refresh
     property bool failed: false
+    property bool clockSkew: false
     property int generation: 0
     property bool retryAllowed: false
     property bool reconnectPending: false
@@ -42,6 +43,7 @@ Core.FeedState {
     }
     onNeededChanged: {
         failed = false
+        clockSkew = false
         if (!needed) {
             cache.path = ""
             quote = null
@@ -57,6 +59,7 @@ Core.FeedState {
         retryAllowed = polling
         reconnectPending = false
         failed = false
+        clockSkew = false
         if (!polling) {
             if (feed.busy) feed.running = false
         } else Qt.callLater(update)
@@ -82,6 +85,7 @@ Core.FeedState {
                 return
             }
             if (!channel.polling) return
+            channel.clockSkew = code === 3
             channel.failed = code !== 0 || !channel.accept(response.text)
             channel.backend.now = Date.now()
             if (channel.failed && channel.reconnectPending) {

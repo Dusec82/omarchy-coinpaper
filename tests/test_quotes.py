@@ -1,3 +1,4 @@
+from email.utils import formatdate
 import io
 import json
 from pathlib import Path
@@ -15,6 +16,32 @@ class FeedTest(unittest.TestCase):
         self.now = self.start + 287*300 + 57
         self.rows = [[self.start+300*i, 1, 5, 2, 4, 8] for i in range(288)]
         self.payload = json.dumps(self.rows).encode()
+
+    @patch("runtime.core.scripts.quotes.urllib.request.urlopen")
+    def test_clock_hint_matches_core(self, fetch):
+        with TemporaryDirectory() as tmp, patch.object(quotes, "CACHE", Path(tmp)), \
+                patch.object(quotes, "active", return_value=True), \
+                patch.object(quotes.time, "time", return_value=self.now):
+            for offsets in [(300, 360, None), (-600, -601, -602), (299, 300, None),
+                            (300, 361, None), (600, 600, 0), (600, None, None)]:
+                def responses():
+                    for offset in offsets:
+                        if offset is None:
+                            yield TimeoutError()
+                        else:
+                            stream = io.BytesIO(b"{}")
+                            stream.headers = {"Date": formatdate(self.now + offset, usegmt=True)}
+                            yield stream
+
+                with self.subTest(offsets=offsets):
+                    fetch.side_effect = responses()
+                    with self.assertRaises(ValueError) as reference:
+                        core.refresh(tmp)
+                    fetch.side_effect = responses()
+                    with self.assertRaises(ValueError) as result:
+                        quotes.main()
+                    self.assertIs(type(result.exception), type(reference.exception))
+                    self.assertFalse((quotes.CACHE/"btc.json").exists())
 
     def test_partial(self):
         data = core.snapshot(self.rows[::-1], self.now)

@@ -47,7 +47,7 @@ BarWidget {
     function status(channel) {
         if (!applied || !channel) return ""
         if (!live.refresh) return strings.t(channel.selectedQuote ? "paused" : "empty")
-        if (channel.failed) return strings.t("offline")
+        if (channel.failed) return strings.t(channel.clockSkew ? "clockSkew" : "offline")
         if (!channel.selectedQuote) return strings.t("loading") + " " + channel.symbol + "/USD…"
         const age = live.now - channel.selectedQuote.end*1000
         return age < -60000 || age >= 900000 ? strings.t("stale") : ""

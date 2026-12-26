@@ -12,6 +12,7 @@
   "error": "Could not apply theme",
   "loading": "Loading",
   "empty": "No data · updates paused",
+  "clockSkew": "Check the system date and time",
   "offline": "Offline · retrying in one minute",
   "motion": "Motion",
   "refresh": "Refresh prices",
