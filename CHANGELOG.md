@@ -2,7 +2,7 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.9.7 — Unreleased
+## 0.9.7 — 2026-12-28
 
 - Bundle Coinpaper Core 0.1.3. Landscape now faces north for cities south of the equator.
 - Suggest checking the system date and time in the menu and panel tooltip when exchanges indicate a clock mismatch and no fresh quote is available.
