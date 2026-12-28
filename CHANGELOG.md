@@ -2,7 +2,7 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.9.8 — Unreleased
+## 0.9.8 — 2026-12-28
 
 - Bundle Coinpaper Core 0.1.5. Aurora adds a halo to the latest point and keeps sharp fill edges.
 - Add a price scale and a brief price highlight to Terminal. Keep Blueprint labels clear of the reticle.
