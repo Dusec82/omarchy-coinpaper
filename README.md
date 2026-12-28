@@ -2,7 +2,7 @@
 
 Track **BTC, ETH or SOL** in USD on the Omarchy bar. Choose a different asset and live wallpaper for each display. In Landscape, the sun and moon follow the sky above your chosen city.
 
-**0.9.7** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
+**0.9.8** · [Latest published release](https://github.com/Dusec82/omarchy-coinpaper/releases/latest) · English and Russian menus follow the Omarchy language setting. Other languages fall back to English.
 
 [Install](#install) · [Screenshots](#screenshots) · [English](#english) · [По-русски](#русский) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
@@ -52,6 +52,14 @@ omarchy plugin update org.dusec.coinpaper
 | [English](menu-terminal-en.png) · [Русский](menu-terminal-ru.png) | [English](menu-landscape-en.png) · [Русский](menu-landscape-ru.png) |
 
 ## English
+
+**What's new in 0.9.8**
+
+[Coinpaper Core 0.1.5](CORE.md) adds a halo around the latest price in Aurora and keeps both edges of the chart fill sharp. Terminal adds a price scale and briefly highlights the current price on updates. In Blueprint, the high and low labels stay clear of the reticle.
+
+In Landscape, sunlight and moonlight shape the mountain lighting. Stars vary in color and brightness, the dark side of the Moon shows a faint glow, and the beacon adjusts to the time of day. Pausing a chart now finishes its color transition immediately.
+
+After updating, run `omarchy restart shell` or sign in again to load the new scenes, even if the menu already shows 0.9.8.
 
 **What's new in 0.9.7**
 
@@ -118,6 +126,14 @@ Run `omarchy plugin update org.dusec.coinpaper` to review the full diff before c
 Before removal, switch to another Omarchy theme, then run `omarchy plugin remove org.dusec.coinpaper`. Settings, cached prices and the copied theme remain in the [local files](#local-files) listed below.
 
 ## Русский
+
+**Что нового в 0.9.8**
+
+В [Coinpaper Core 0.1.5](CORE.md) у последней точки графика Aurora появился светящийся ореол. Оба края заливки остались чёткими. В Terminal появилась шкала цен, а при обновлении котировки текущая цена ненадолго подсвечивается. В Blueprint подписи максимума и минимума больше не пересекаются с прицелом.
+
+В Landscape освещение гор зависит от положения Солнца и Луны. Звёзды различаются цветом и яркостью, на тёмной стороне Луны виден слабый отсвет Земли, а яркость маяка меняется в течение суток. При постановке графика на паузу переход цвета сразу завершается.
+
+После обновления выполните `omarchy restart shell` или войдите в сеанс заново, чтобы загрузить новые сцены, даже если меню уже показывает 0.9.8.
 
 **Что нового в 0.9.7**
 

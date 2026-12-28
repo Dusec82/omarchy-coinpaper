@@ -2,6 +2,14 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.8 — Unreleased
+
+- Bundle Coinpaper Core 0.1.5. Aurora adds a halo to the latest point and keeps sharp fill edges.
+- Add a price scale and a brief price highlight to Terminal. Keep Blueprint labels clear of the reticle.
+- Update Landscape mountain lighting, stars, moonlight and beacon brightness.
+- Finish chart color transitions immediately on pause.
+- Restart Omarchy Shell after updating to load the new scenes.
+
 ## 0.9.7 — 2026-12-28
 
 - Bundle Coinpaper Core 0.1.3. Landscape now faces north for cities south of the equator.
