@@ -2,6 +2,12 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
+## 0.9.9 — Unreleased
+
+- Bundle Coinpaper Core 0.1.6. In Landscape, moonlit rock faces stand out more clearly against distant slopes and mist, with smoother contrast at twilight.
+- Dim only the part of the Moon covered by clouds.
+- Restart Omarchy Shell after updating to load the new lighting.
+
 ## 0.9.8 — 2026-12-28
 
 - Bundle Coinpaper Core 0.1.5. Aurora adds a halo to the latest point and keeps sharp fill edges.
