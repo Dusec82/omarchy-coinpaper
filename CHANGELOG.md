@@ -2,7 +2,7 @@
 
 Versions below track development milestones. The marketplace can list a different commit.
 
-## 0.9.9 — Unreleased
+## 0.9.9 — 2026-12-29
 
 - Bundle Coinpaper Core 0.1.6. In Landscape, moonlit rock faces stand out more clearly against distant slopes and mist, with smoother contrast at twilight.
 - Dim only the part of the Moon covered by clouds.
