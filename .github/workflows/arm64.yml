@@ -1,0 +1,38 @@
+name: Linux ARM64
+on:
+  push:
+    branches: [ci/arm64]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify architecture, runtime and offline tests
+        run: |
+          test "$(uname -m)" = aarch64
+          python3 -c 'import platform; assert platform.machine() == "aarch64"'
+          git clone --bare https://github.com/Dusec82/coinpaper-core.git "$RUNNER_TEMP/core.git"
+          python3 -B tools/delivery.py "$RUNNER_TEMP/core.git"
+          python3 -B -m unittest discover -s tests -v
+      - name: Check Qt Quick scenes with Mesa OpenGL
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libegl1 libgl1-mesa-dri libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xinerama0 libxcb-randr0 libxcb-render-util0 libxcb-xkb1 libxcb-shape0 libxcb-glx0 libx11-xcb1
+          python3 -m venv "$RUNNER_TEMP/qt"
+          source "$RUNNER_TEMP/qt/bin/activate"
+          python -m pip install --only-binary=:all: PySide6==6.12.1
+          QT_QPA_PLATFORM=offscreen timeout 30 python -B tests/reconnect.py
+          export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl
+          export QSG_RENDER_LOOP=basic QT_SCALE_FACTOR=1
+          xvfb-run -a -s "-screen 0 2048x1200x24" timeout 180 python -B -u tests/check.py "$RUNNER_TEMP/frames"
